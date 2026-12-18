@@ -17,6 +17,7 @@ RUN pnpm --filter @cmueats/api build
 FROM node:24-slim
 WORKDIR /app
 COPY --from=build /app/apps/dining-api/dist ./
+USER node
 EXPOSE 5010
 # applies migrations, then starts the server
 CMD ["node", "--enable-source-maps", "main.js"]

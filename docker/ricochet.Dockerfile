@@ -4,4 +4,5 @@ RUN cargo install --locked --git https://codeberg.org/anish/ricochet --rev 69006
 
 FROM debian:trixie-slim
 COPY --from=build /usr/local/cargo/bin/ricochet /usr/local/bin/ricochet
+USER nobody
 ENTRYPOINT ["ricochet"]

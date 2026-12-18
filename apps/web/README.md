@@ -3,7 +3,7 @@
 <img width="516"  alt="image" src="https://github.com/user-attachments/assets/e9b9b726-223c-4a3d-b46c-b4c6121c52b9" />
 
 Visit the site [here](http://cmueats.com/).
-Visit the staging website [here](http://staging.cmueats.com/).
+Visit the staging website [here](https://eats-web-staging.scottylabs.net/).
 
 Welcome! We're excited to have you join CMU Eats! (alternatively spelled cmueats). Documentation can be found on our [Notion page](https://app.notion.com/p/wiki-scottylabs/CMU-Eats-27496192554c80faa3fdce530494bb77). All communication will happen on the ScottyLabs Slack under the cmueats channel.
 
@@ -11,7 +11,7 @@ Welcome! We're excited to have you join CMU Eats! (alternatively spelled cmueats
 
 1. Join CMUEats' Slack channel (`#tech-22-cmueats`) in the ScottyLabs Slack. Feel free to also put questions in there.
 
-2. Create an account on [Github](https://github.com). Later, you should also apply to get access to the [Github Student Developer Pack](https://education.github.com/pack).
+2. [Join the CMUEats team through governance](https://git.cmu.dev/ScottyLabs/governance#joining-a-team) so you can push branches to our repository on git.cmu.dev. Later, you should also apply to get access to the [Github Student Developer Pack](https://education.github.com/pack).
 
 3. To start developing, you'll need to download [pnpm](https://pnpm.io/installation), [Git](https://git-scm.com/download/win), and an IDE (I recommend [VSCode](https://code.visualstudio.com)). You should also download [Github Desktop](https://desktop.github.com) to make development easier at the beginning. I recommend checking out [Learn Git Branching](https://learngitbranching.js.org) later.
 
@@ -19,29 +19,29 @@ Welcome! We're excited to have you join CMU Eats! (alternatively spelled cmueats
 
 5. Any of the following steps where you type something (i.e. git clone…, pnpm install, etc.) should be done in your IDE's terminal.
 
-6. Then, clone this repository to your computer by running `git clone https://github.com/ScottyLabs/cmueats.git` after making sure you have [git](https://git-scm.com/downloads) downloaded or running `gh repo clone ScottyLabs/cmueats` if you have the [Github CLI](https://cli.github.com/).
+6. Then, clone this repository to your computer by running `git clone https://git.cmu.dev/ScottyLabs/eats.git` after making sure you have [git](https://git-scm.com/downloads) downloaded.
 
-7. Do the same for the dining API in a new location. This time, replace `https://github.com/ScottyLabs/cmueats.git` with `https://github.com/ScottyLabs/dining-api.git` and `ScottyLabs/cmueats` with `ScottyLabs/dining-api`.
+7. The dining API lives in the same repository (in `apps/dining-api`), so there's nothing else to clone.
 
 8. If you already have the node_modules folder or package-lock.json from previous versions of the Dining API, please remove them before continuing.
 
 9. Now install the CMUEats dependencies using `pnpm install`. If you don't have pnpm installed, you can install it using the instructions [here](https://pnpm.io/installation).
 
-10. Populate a top-level `.env` file with the secrets from our Notion page. (ask us on Slack for the link!) Now run the code with `pnpm dev` and it should work! Just click on the link that appears and you'll see the web app.
+10. Copy `.env.example` to a top-level `.env` file (`cp .env.example .env`). By default the web app uses the staging API, so you can run it right away with `pnpm dev:web`. Just click on the link that appears and you'll see the web app. (See [Local Development](#local-development) for the other options.)
 
-11. Now follow the installation steps for the dining API as well (steps 9, 10).
+11. If you want to work on the dining API as well, follow the steps in [its README](../dining-api/README.md) and fill in the rest of `.env` with the secrets from our Notion page. (ask us on Slack for the link!)
 
-12. To find bootcamp issues you can work on, please visit the [CMUEats issues page](https://github.com/ScottyLabs/cmueats/labels/bootcamp) or the [dining API issues page](https://github.com/ScottyLabs/dining-api/labels/bootcamp).
+12. To find bootcamp issues you can work on, please visit the [CMUEats issues page](https://git.cmu.dev/ScottyLabs/eats/issues?labels=130).
 
 13. For every new issue or change you work on, first make sure your local repo is up-to-date with the ScottyLabs repo with `git pull origin main`. Create a new branch off of your current one with `git switch -c <branch-name>` (the normies use `git checkout -b <branch-name>`. that was a joke. don't kill me plz.)
 
 14. When you want to commit changes, first stage changes with `git add .`. Then, use `git commit -m "commit message"` (alternatively commit using Github Desktop). To undo commits, use `git reset --hard (HEAD~# or commit-id)` (`--hard` removes staged and unstaged changes after commit chosen to reset to; `--soft` keeps changes in working directory and keeps reset commits in staging area). Replace `#` with the number of commits you want to go back by. Similarly, using `@{#}` instead of `~#` undos the reset (not necessarily just simplified). When you are ready to push changes, use `git push -u origin branch-name`. To push new commits after this, use `git push -f` instead.
 
-15. When you want to create a pull request for your changes, go to the ScottyLabs repo on the Github website and click on `Pull Requests`. Click on `New Pull Request`. On the right side, click on your repo's branch you want to merge from, and, on the left side, make sure you have ScottyLabs' `main` branch selected. Create a description then create the pull request. Feel free to request reviewers or ask a tech lead directly, so they can review your pull requests and requests changes or merge it. If the tech lead(s) are doing their job, you should get a response within 1 to 2 days. Assuming it's not midterm or finals season. But if it is, shouldn't you be studying instead of working on cmueats anyways?
+15. When you want to create a pull request for your changes, go to the ScottyLabs repo on [git.cmu.dev](https://git.cmu.dev/ScottyLabs/eats) and click on `Pull Requests`. Click on `New Pull Request`. On the right side, click on your repo's branch you want to merge from, and, on the left side, make sure you have ScottyLabs' `main` branch selected. Create a description then create the pull request. Feel free to request reviewers or ask a tech lead directly, so they can review your pull requests and requests changes or merge it. If the tech lead(s) are doing their job, you should get a response within 1 to 2 days. Assuming it's not midterm or finals season. But if it is, shouldn't you be studying instead of working on cmueats anyways?
 
-Note that GitHub will automatically run checks (workflows) on your PR. This includes code linting (with tsc and oxlint) and verifying that all unit tests in `/tests` pass with vitest.
+Note that CI will automatically run checks on your PR, and kennel deploys a preview of it to `eats-web-pr-<number>.scottylabs.net`. The checks run `pnpm check`, which includes formatting (with oxfmt), code linting (with tsc and oxlint) and verifying that all unit tests in `/tests` pass with vitest.
 
-![Example checks](/public/checks_example.png)
+![Example checks](public/checks_example.png)
 
 16. To run unit tests locally, type `pnpm run test`.
 
@@ -63,47 +63,51 @@ CMUEats is in the process of transitioning from CSS-in-JS components to pure CSS
 
 ## Local Development
 
+The web app reads `VITE_API_URL` from the top-level `.env` (see `.env.example` for all options), and the Vite dev server runs on port 5173 (`pnpm dev:web`).
+
 ### Method 1: use dummy data
 
-In `.env`, change the field `VITE_API_URL` to be `locations.json`.
-This will use the file at `public/locations.json` as the data.
+In `.env`, change the field `VITE_API_URL` to be `local`.
+This will use the mock data in `src/mockLocations.ts`, without any backend.
 E.g.:
 
 ```txt
-VITE_API_URL=locations.json
+VITE_API_URL=local
 ```
 
-(If you're testing this on mobile, you should write out the full URL to the static file, making sure to replace `localhost` with your device IP instead.)
+### Method 2: use the staging API (default)
 
-### Method 2: setup backend server
+```txt
+VITE_API_URL=https://eats-api-staging.scottylabs.net
+```
 
-1. Start the dining-api backend:
+This uses the deployed staging API and its staging database. Logging in works in browsers that allow third-party cookies (not Safari). Only point `VITE_API_URL` at the production API (`https://api.cmueats.com`) on purpose!
+
+### Method 3: setup backend server
+
+1. Start the dining-api backend, either in Docker (no backend setup needed besides the secrets in `.env` for login and the map):
 
    ```
-   cd ../dining-api
-   pnpm install
+   docker compose up -d
+   ```
+
+   or from source, following the [dining API's README](../dining-api/README.md). Both run the dining-api server on port 5010.
+
+2. Point the web app at it in `.env`, and start the frontend:
+
+   ```txt
+   VITE_API_URL=http://localhost:5010
+   ```
+
+   ```
    pnpm run dev
    ```
 
-   This runs the dining-api server on port 5010.
-
-2. Start the frontend:
-
-   ```
-   pnpm run dev
-   ```
-
-   This runs the Vite dev server on port 5173.
+   Logging in goes through the dev Keycloak client and the ricochet relay from `docker compose`.
 
 ## Production/Deployment
 
-- Set `DATABASE_URL` in your dining-api Railway project's environment variables.
-
-- Deploy dining-api to Railway with the start command:
-
-  ```
-  pnpm run start
-  ```
+[Kennel](https://docs.kennel.scottylabs.org/guides/deploying/) builds the web app from `flake.nix` and serves it as a static site at `eats-web-<branch>.scottylabs.net` (and `cmueats.com` in production). The same build is used for every environment, so the app decides which API to call at runtime (see `src/env.ts`): `VITE_API_URL` locally, `eats-api-<branch>` next to `eats-web-<branch>` (including PR previews), and `PUBLIC_API_URL` from kennel's `/_kennel/env.json` on the custom domain.
 
 ## Updating the OpenAPI spec types
 
