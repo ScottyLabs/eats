@@ -1,7 +1,7 @@
 {
   "name": "@cmueats/web",
   "version": "0.1.0",
-  "description": "CMU Eats web frontend",
+  "description": "CMUEats web frontend",
   "private": true,
   "type": "module",
   "scripts": {

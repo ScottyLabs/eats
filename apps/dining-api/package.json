@@ -1,7 +1,7 @@
 {
   "name": "@cmueats/api",
   "version": "2.4.0",
-  "description": "CMU Eats Dining API",
+  "description": "CMUEats Dining API",
   "main": "src/main.ts",
   "scripts": {
     "dev": "dotenv -e ../../.env -- tsx watch src/server.ts",
