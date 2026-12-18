@@ -21,19 +21,29 @@ export const emailTable = pgTable('emails', {
     name: text('name').notNull(),
     email: text('email').notNull(),
 });
-export const externalIdType = pgEnum('externalIdType', ['concept_id']);
+
+
+// likely will just be a one-row table, or we can keep the old tokens here for auditing purposes
+export const grubhubRefreshTokenTable = pgTable('grubhub_refresh_token', {
+    tokenValue: text('token_value').notNull(),
+    refreshedAt: date('refreshed_at').notNull(),
+    expiresAt: date('expires_at').notNull()
+})
+
+// STUDENT_AFFAIRS_WEBSITE is apps.studentaffairs.cmu.edu/dining/conceptinfo
+export const externalSourceType = pgEnum('externalSourceType', ['STUDENT_AFFAIRS_WEBSITE', 'GRUBHUB']);
 
 export const externalIdToInternalIdTable = pgTable(
     'external_id_to_internal_id',
     {
         // keeping both as text for the most flexibility
+        // internalId is NULL iff the external ID has not been linked to a location yet. The linking step is manual btw.
         internalId: text('internal_id')
-            .notNull()
             .references(() => locationDataTable.id, { onDelete: 'cascade' }),
-        externalId: text('external_id').unique().primaryKey(),
-        type: externalIdType('external_id_type').default('concept_id'),
+        externalId: text('external_id').notNull(),
+        externalIdSource: externalSourceType('external_id_source').default('STUDENT_AFFAIRS_WEBSITE'),
     },
-    (table) => [index('internal_id').on(table.internalId)],
+    (table) => [index('internal_id').on(table.internalId), primaryKey({ name: "external_id_pk", columns: [table.externalId, table.externalIdSource] })],
 );
 export const locationDataTable = pgTable('location_data', {
     id: text('id').primaryKey(),
@@ -46,7 +56,12 @@ export const locationDataTable = pgTable('location_data', {
     location: text('location').notNull(),
     coordinateLat: decimal('coordinate_lat', { mode: 'number', scale: 30 }),
     coordinateLng: decimal('coordinate_lng', { mode: 'number', scale: 30 }),
+    /** TODO: deprecate this. this is scraped from the official dining site and is actually not up to date. (eg. rev) */
     acceptsOnlineOrders: boolean('accepts_online_orders').notNull(),
+    /** Grubhub-specific additions */
+    grubhubAvailable: boolean('grubhub_available').notNull().default(false),
+    grubhubMealBlockMenuDeepLink: text('grubhub_meal_block_menu_deep_link'),
+    grubhubRetailMenuDeepLink: text('grubhub_retail_menu_deep_link'),
 });
 export const timesTable = pgTable(
     'location_times',
@@ -60,6 +75,7 @@ export const timesTable = pgTable(
         date: date('date').notNull(),
         startTime: integer('start_time').notNull(),
         endTime: integer('end_time').notNull(),
+        source: externalSourceType('source').default('STUDENT_AFFAIRS_WEBSITE').notNull(),
     },
     (table) => [index('date_lookup').on(table.locationId, table.date)],
 );
@@ -81,6 +97,9 @@ export const overwritesTable = pgTable('overwrites_table', {
     coordinateLat: decimal('coordinate_lat', { mode: 'number', scale: 30 }),
     coordinateLng: decimal('coordinate_lng', { mode: 'number', scale: 30 }),
     acceptsOnlineOrders: boolean('accepts_online_orders'),
+    grubhubAvailable: boolean('grubhub_available'),
+    grubhubMealBlockMenuDeepLink: text('grubhub_meal_block_menu_deep_link'),
+    grubhubRetailMenuDeepLink: text('grubhub_retail_menu_deep_link'),
 });
 export const timeOverwritesTable = pgTable(
     'time_overwrites_table',
@@ -92,8 +111,9 @@ export const timeOverwritesTable = pgTable(
             }),
         date: date('date').notNull(),
         timeString: text('time_string').notNull(),
+        forSource: externalSourceType('for_source').default('STUDENT_AFFAIRS_WEBSITE').notNull(),
     },
-    (table) => [primaryKey({ columns: [table.locationId, table.date] })],
+    (table) => [primaryKey({ columns: [table.locationId, table.forSource, table.date] })],
 );
 export const weeklyTimeOverwritesTable = pgTable(
     'weekly_time_overwrites_table',

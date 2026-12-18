@@ -8,11 +8,25 @@ Visit the api at [https://api.cmueats.com/], and the staging version at [https:/
 
 ## Monorepo
 
-This monorepo consists of two projects: the frontend and a backend named *Dining API*, all written in TypeScript and managed by [pnpm](https://pnpm.io/).
+This monorepo consists of two projects: the frontend and a backend named _Dining API_, all written in TypeScript and managed by [pnpm](https://pnpm.io/).
 
 Install packages using
+
 ```sh
 pnpm install
+```
+
+## Starting development
+
+Make sure you have env variables saved in a top-level `.env` under the respective folders `apps/web` and `apps/dining-api`. Our env variables should be on our [Notion page](https://app.notion.com/p/wiki-scottylabs/CMU-Eats-27496192554c80faa3fdce530494bb77).
+
+Frontend: `pnpm -F @cmueats/web dev`
+Backend:
+
+```bash
+pnpm -F @cmueats/api db:start
+pnpm -F @cmueats/api db:push # if this is your first time running the db
+pnpm -F @cmueats/api dev
 ```
 
 ## Other Documentations
@@ -21,6 +35,7 @@ Other important documentations about CMUEats are written in markdown and located
 
 TODO:
 important items to be documented:
+
 1. testing
 1. monorepo
 1. backend (rating system?)

@@ -84,6 +84,7 @@ export async function addLocationDataToDb(db: DBType, location: ILocation) {
                     date: `${time.year}-${pad(time.month)}-${pad(time.day)}`,
                     startTime: time.startMinutesFromMidnight,
                     endTime: time.endMinutesFromMidnight,
+                    source: "STUDENT_AFFAIRS_WEBSITE" as const
                 })),
             );
         }
@@ -94,6 +95,7 @@ export async function addLocationDataToDb(db: DBType, location: ILocation) {
             .values({
                 internalId: internalId,
                 externalId: location.conceptId.toString(),
+                externalIdSource: "STUDENT_AFFAIRS_WEBSITE"
             })
             .onConflictDoNothing({ target: externalIdToInternalIdTable.externalId });
     });

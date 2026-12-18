@@ -11,6 +11,7 @@ import { refreshDB } from 'reload';
 import { authEndpoints } from 'endpoints/auth';
 import { miscEndpoints } from 'endpoints/misc';
 import { reviewEndpoints } from 'endpoints/reviews';
+import { getAccessTokenAndUpdateRefreshToken } from 'scrapers/grubhubScaper';
 Settings.defaultZone = 'America/New_York';
 
 export const app = new Elysia({ adapter: node() }).use(
@@ -33,8 +34,7 @@ app.onError(({ error, path, code }) => {
         console.log(`Someone tried visiting ${path}, which does not exist :P`);
     } else {
         notifySlack(
-            `<!channel> handling request on ${path} failed with error ${error} ${code}\n${
-                error instanceof Error ? error.stack : 'No stack trace'
+            `<!channel> handling request on ${path} failed with error ${error} ${code}\n${error instanceof Error ? error.stack : 'No stack trace'
             }`,
         );
     }
@@ -60,6 +60,7 @@ if (!env.DEV_DONT_FETCH) {
     }, env.RELOAD_WAIT_INTERVAL);
     refreshDB(db).catch((er) => `Error in reload process: ${notifySlack(String(er))}\n${er.stack}`);
 }
+getAccessTokenAndUpdateRefreshToken(db);
 
 app.listen(env.PORT, ({ hostname, port }) => {
     notifySlack(`Dining API is running at ${hostname}:${port}`);

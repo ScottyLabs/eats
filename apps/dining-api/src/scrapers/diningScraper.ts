@@ -9,7 +9,7 @@ import { notifySlack } from 'utils/slack';
  * Retrieves the HTML from the CMU Dining website and parses the information
  * found in it.
  */
-export default class DiningParser {
+export default class DiningScraper {
     static readonly DINING_URL = 'https://apps.studentaffairs.cmu.edu/dining/conceptinfo/?page=listConcepts';
     static readonly DINING_SPECIALS_URL = 'https://apps.studentaffairs.cmu.edu/dining/conceptinfo/Specials';
     static readonly DINING_SOUPS_URL = 'https://apps.studentaffairs.cmu.edu/dining/conceptinfo/Soups';
@@ -35,7 +35,7 @@ export default class DiningParser {
     }
 
     private async initializeLocationBuildersFromMainPage(): Promise<LocationBuilder[]> {
-        const { body: mainPageHTML } = await getHTMLResponse(new URL(DiningParser.DINING_URL));
+        const { body: mainPageHTML } = await getHTMLResponse(new URL(DiningScraper.DINING_URL));
         const mainContainer = load(mainPageHTML)('div.conceptCards');
         const linkHeaders = mainContainer.find('div.card');
 
@@ -47,8 +47,8 @@ export default class DiningParser {
 
     private async fetchSpecials(): Promise<[Record<number, ISpecial[]>, Record<number, ISpecial[]>]> {
         return await Promise.all([
-            retrieveSpecials((await getHTMLResponse(new URL(DiningParser.DINING_SPECIALS_URL))).body),
-            retrieveSpecials((await getHTMLResponse(new URL(DiningParser.DINING_SOUPS_URL))).body),
+            retrieveSpecials((await getHTMLResponse(new URL(DiningScraper.DINING_SPECIALS_URL))).body),
+            retrieveSpecials((await getHTMLResponse(new URL(DiningScraper.DINING_SOUPS_URL))).body),
         ]);
     }
 }

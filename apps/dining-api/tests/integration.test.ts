@@ -1,4 +1,4 @@
-import DiningParser from '../src/parser/diningParser';
+import DiningScraper from '../src/scrapers/diningScraper';
 import { expectedLocationData, expectedLocationData2 } from './expectedData';
 import { mockAxiosGETMethodWithFilePaths } from './mockAxios';
 import {
@@ -32,7 +32,7 @@ test('the whole thing', async () => {
             day: 5,
         }) as DateTime<true>,
     });
-    const parser = new DiningParser();
+    const parser = new DiningScraper();
     const parsedLocationData = await parser.process();
 
     expect(parsedLocationData).toStrictEqual(expectedLocationData);
@@ -52,7 +52,7 @@ test('the whole thing, with per-page errors', async () => {
             day: 5,
         }) as DateTime<true>,
     });
-    const parser = new DiningParser();
+    const parser = new DiningScraper();
     const parsedLocationData = await parser.process();
     expect(parsedLocationData).toStrictEqual(expectedLocationData2);
 });
@@ -71,7 +71,7 @@ test('specials for The Exchange', async () => {
             day: 5,
         }) as DateTime<true>,
     });
-    const parser = new DiningParser();
+    const parser = new DiningScraper();
     expect((await parser.process()).map((data) => data.todaysSpecials)).toEqual(
         expect.arrayContaining([
             [
@@ -102,7 +102,7 @@ test(
                 day: 5,
             }) as DateTime<true>,
         });
-        const parser = new DiningParser();
+        const parser = new DiningScraper();
 
         await expect(async () => {
             await parser.process();

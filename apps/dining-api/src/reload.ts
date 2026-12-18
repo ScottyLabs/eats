@@ -1,7 +1,7 @@
 import { DBType } from 'db/db';
 import { addLocationDataToDb } from 'db/updateLocation';
 import { env } from 'env';
-import DiningParser from 'parser/diningParser';
+import DiningScraper from 'scrapers/diningScraper';
 import { ILocation } from 'types';
 import { getDiffsBetweenLocationData } from 'utils/diff';
 import ScrapeResultMerger from 'utils/locationMerger';
@@ -12,7 +12,7 @@ let cachedLocations: ILocation[] = [];
 export async function refreshDB(db: DBType): Promise<void> {
     const now = new Date();
     console.log(`Reloading Dining API: ${now}`);
-    const parser = new DiningParser();
+    const parser = new DiningScraper();
     const locationMerger = new ScrapeResultMerger();
 
     for (let i = 0; i < env.NUMBER_OF_SCRAPES; i++) {
@@ -29,15 +29,12 @@ export async function refreshDB(db: DBType): Promise<void> {
         const diffs = getDiffsBetweenLocationData(cachedLocations, finalLocations);
         cachedLocations = finalLocations;
 
-        if (diffs.length === 0) {
-            notifySlack('Dining API reloaded (data unchanged)');
-        } else {
+        if (diffs.length > 0) {
             await notifySlack('Dining API reloaded with the following changes:');
             for (const diff of diffs) {
                 await notifySlack(diff);
             }
         }
-
         await Promise.all(finalLocations.map((location) => addLocationDataToDb(db, location)));
     }
 }

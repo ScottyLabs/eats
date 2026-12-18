@@ -5,7 +5,7 @@ async function wait(ms: number) {
 }
 
 /**
- *
+ * Never throws! Will keep trying on rate-limit errors
  * @param message
  * @param slackUrl By default it assumes that the message is for the backend slack channel
  * @returns
