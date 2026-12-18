@@ -39,6 +39,5 @@ const envSchema = z.object({
     MAPKIT_JS_TTL: z.coerce.number().default(31_536_000), // 1 year
     MAPKIT_ALLOWED_ORIGINS: z.string().default(''),
     APP_URL: z.string(),
-    STATIC_DIR: z.string().optional(),
 });
 export const env = envSchema.parse(process.env);
