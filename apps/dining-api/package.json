@@ -16,6 +16,7 @@
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:pull": "drizzle-kit pull",
     "db:studio": "drizzle-kit studio",
     "db:check-migrations": "drizzle-kit check"
   },
@@ -36,8 +37,8 @@
     "axios": "^1.10.0",
     "cheerio": "1.0.0-rc.12",
     "cookie-signature": "^1.2.2",
-    "drizzle-kit": "^0.31.4",
-    "drizzle-orm": "^0.44.4",
+    "drizzle-kit": "^0.31.11",
+    "drizzle-orm": "^0.45.4",
     "elysia": "1.4.30",
     "exact-mirror": "0.2.7",
     "express": "^5.1.0",

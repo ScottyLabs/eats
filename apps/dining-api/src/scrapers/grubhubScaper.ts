@@ -3,6 +3,7 @@ import { grubhubRefreshTokenTable } from "db/schema";
 import { desc } from "drizzle-orm";
 import { retry } from "utils/requestUtils";
 import { notifySlack } from "utils/slack";
+import { z } from "zod/v4";
 
 
 export async function getAccessTokenAndUpdateRefreshToken(db: DBType) {
@@ -34,7 +35,16 @@ export async function getAccessTokenAndUpdateRefreshToken(db: DBType) {
     )
   }), (err) => notifySlack("failed to refresh grubhub token! err: " + err.trace), 5, 10 * 1000)
   const json = await grubhubResponse.json();
+  // const session = json.
   console.log(json);
 }
 
 // fetch ALL data, add corresponding mapper entries in the db, pointing to NULL, and then populate the location grubhub fields and the times. should be it lol
+
+
+const APITokenRefreshZod = z.object({
+  session_handle: z.object({
+    access_token: z.string(),
+    refresh_token_expire_time: z.number()
+  })
+})

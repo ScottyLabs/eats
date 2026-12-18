@@ -1,4 +1,6 @@
-// don't add .unique() or .notNull() to a primary key, drizzle doesn't like it when you remove it later on.
+// don't add .unique() or .notNull() to a primary key, drizzle doesn't like it when you remove it later on. (upd Dec 2026: well, pks can't be NULL, so not sure why you would remove the not null constraint to begin with...)
+// related: drizzle-kit has a bug where if you declare a composite pk but don't set the columns to NOT NULL, drizzle *thinks* that the columns are nullable even though they aren't. So just remember to add notNull() to those pk columns! (this advice is for composite pks, not single-column pks).
+// see https://stackoverflow.com/questions/26642835/composite-primary-key-enforces-not-null-constraints-on-involved-columns
 
 import { sql } from 'drizzle-orm';
 import {
@@ -25,9 +27,16 @@ export const emailTable = pgTable('emails', {
 
 // likely will just be a one-row table, or we can keep the old tokens here for auditing purposes
 export const grubhubRefreshTokenTable = pgTable('grubhub_refresh_token', {
+    id: integer('id').generatedAlwaysAsIdentity().primaryKey(), // just for pk purposes
     tokenValue: text('token_value').notNull(),
-    refreshedAt: date('refreshed_at').notNull(),
-    expiresAt: date('expires_at').notNull()
+    refreshedAt: timestamp('refreshed_at', {
+        withTimezone: true,
+        mode: 'date',
+    }).notNull().defaultNow(),
+    expiresAt: timestamp('expires_at', {
+        withTimezone: true,
+        mode: 'date',
+    }).notNull(),
 })
 
 // STUDENT_AFFAIRS_WEBSITE is apps.studentaffairs.cmu.edu/dining/conceptinfo
@@ -41,7 +50,7 @@ export const externalIdToInternalIdTable = pgTable(
         internalId: text('internal_id')
             .references(() => locationDataTable.id, { onDelete: 'cascade' }),
         externalId: text('external_id').notNull(),
-        externalIdSource: externalSourceType('external_id_source').default('STUDENT_AFFAIRS_WEBSITE'),
+        externalIdSource: externalSourceType('external_id_source').default('STUDENT_AFFAIRS_WEBSITE').notNull(),
     },
     (table) => [index('internal_id').on(table.internalId), primaryKey({ name: "external_id_pk", columns: [table.externalId, table.externalIdSource] })],
 );
