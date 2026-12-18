@@ -46,6 +46,8 @@ const manifestForPlugin: Partial<VitePWAOptions> = {
 
 export default defineConfig(({ command }) => {
     return {
+        // the root .env is shared with the dining API
+        envDir: '../..',
         plugins: [
             react(),
             svgrPlugin(),

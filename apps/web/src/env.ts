@@ -13,6 +13,12 @@ const envSchema = z.object({
     PUBLIC_POSTHOG_HOST: z.string().optional(),
 });
 
+// kennel serves the PUBLIC_* values from secretspec.toml here (public/_kennel/env.json is the local copy)
 const response = await fetch('/_kennel/env.json');
-const env = envSchema.parse(await response.json());
+const runtimeEnv = (await response.json()) as Record<string, string | undefined>;
+// VITE_API_URL comes from the root .env, so it is only set for local development
+const env = envSchema.parse({
+    ...runtimeEnv,
+    PUBLIC_API_URL: import.meta.env.VITE_API_URL || runtimeEnv.PUBLIC_API_URL,
+});
 export default env;

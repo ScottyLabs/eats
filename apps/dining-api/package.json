@@ -4,17 +4,17 @@
   "description": "CMU Eats Dining API",
   "main": "src/main.ts",
   "scripts": {
-    "dev": "dotenv -- tsx watch src/server.ts",
+    "dev": "dotenv -e ../../.env -- tsx watch src/server.ts",
     "build": "node build.mjs",
-    "start": "NODE_ENV=production node --enable-source-maps dist/main.js",
-    "test": "dotenv -e .env.test -- vitest",
-    "test:coverage": "dotenv -e .env.test -- vitest --coverage",
+    "start": "dotenv -e ../../.env -- node --enable-source-maps dist/main.js",
+    "test": "vitest",
+    "test:coverage": "vitest --coverage",
     "typecheck": "tsc",
-    "db:push": "drizzle-kit push",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio",
-    "db:check-migrations": "drizzle-kit check"
+    "db:push": "dotenv -e ../../.env -- drizzle-kit push",
+    "db:generate": "dotenv -e ../../.env -- drizzle-kit generate",
+    "db:migrate": "dotenv -e ../../.env -- drizzle-kit migrate",
+    "db:studio": "dotenv -e ../../.env -- drizzle-kit studio",
+    "db:check-migrations": "dotenv -e ../../.env -- drizzle-kit check"
   },
   "repository": {
     "type": "git",

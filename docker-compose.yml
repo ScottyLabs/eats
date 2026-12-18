@@ -1,0 +1,69 @@
+# Local development only, deployments are built by kennel from flake.nix.
+#   frontend only:  docker compose up -d                  (postgres, ricochet and the API on :5010)
+#   backend:        docker compose up -d postgres ricochet, then `pnpm dev`
+name: cmueats
+
+services:
+  postgres:
+    image: postgres:17.5
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: donotuseinproduction
+      POSTGRES_DB: dining_api
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # OAuth relay that the dev Keycloak client redirects to (http://127.0.0.1:8090/oauth2/callback)
+  ricochet:
+    build:
+      context: docker
+      dockerfile: ricochet.Dockerfile
+    environment:
+      # accept redirects back to localhost
+      RICOCHET_DEV: "1"
+      RICOCHET_BIND: 0.0.0.0:8090
+    ports:
+      - "127.0.0.1:8090:8090"
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/dining-api/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://postgres:donotuseinproduction@postgres:5432/dining_api
+      PORT: "5010"
+      APP_URL: http://localhost:5010
+      # scrape on startup so a fresh database has locations
+      DEV_DONT_FETCH: "false"
+      # placeholders so the API starts without a .env (login and the map need the real values)
+      ENV: ${ENV:-dev}
+      SLACK_BACKEND_WEBHOOK_URL: ${SLACK_BACKEND_WEBHOOK_URL:-}
+      SLACK_FRONTEND_WEBHOOK_URL: ${SLACK_FRONTEND_WEBHOOK_URL:-}
+      SLACK_MAIN_CHANNEL_WEBHOOK_URL: ${SLACK_MAIN_CHANNEL_WEBHOOK_URL:-}
+      KEYCLOAK_URL: ${KEYCLOAK_URL:-}
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OAUTH_RELAY_URL: ${OAUTH_RELAY_URL:-http://127.0.0.1:8090/oauth2/callback}
+      MAPKIT_JS_TEAM_ID: ${MAPKIT_JS_TEAM_ID:-}
+      MAPKIT_JS_KEY_ID: ${MAPKIT_JS_KEY_ID:-}
+      MAPKIT_JS_AUTH_KEY: ${MAPKIT_JS_AUTH_KEY:-}
+      MAPKIT_ALLOWED_ORIGINS: ${MAPKIT_ALLOWED_ORIGINS:-http://localhost:5173}
+    ports:
+      - "127.0.0.1:5010:5010"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

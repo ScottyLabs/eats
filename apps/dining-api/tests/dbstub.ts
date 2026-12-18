@@ -7,7 +7,9 @@ import { test as baseTest } from 'vitest';
 function databaseUrl(name: string): string {
     const server = process.env.DATABASE_URL;
     if (server === undefined || !server.startsWith('postgresql:')) {
-        throw new Error('DATABASE_URL must point at a running Postgres, so run the tests in the dev shell');
+        throw new Error(
+            'DATABASE_URL must point at a running Postgres, start one with `docker compose up -d postgres`',
+        );
     }
 
     const url = new URL(server);

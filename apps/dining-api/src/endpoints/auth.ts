@@ -7,11 +7,21 @@ import * as client from 'openid-client';
 import { notifySlack } from 'utils/slack';
 import cookieSigner from 'cookie-signature';
 
-const OIDCConfig = await client.discovery(
-    new URL(`${env.KEYCLOAK_URL}/realms/${env.KEYCLOAK_REALM}`),
-    env.OIDC_CLIENT_ID,
-    env.OIDC_CLIENT_SECRET,
-);
+let OIDCConfig: Promise<client.Configuration> | undefined;
+/** discovered on the first login (and retried if it fails), so the API also starts without Keycloak settings */
+function getOIDCConfig() {
+    OIDCConfig ??= client
+        .discovery(
+            new URL(`${env.KEYCLOAK_URL}/realms/${env.KEYCLOAK_REALM}`),
+            env.OIDC_CLIENT_ID,
+            env.OIDC_CLIENT_SECRET,
+        )
+        .catch((error: unknown) => {
+            OIDCConfig = undefined;
+            throw error;
+        });
+    return OIDCConfig;
+}
 export const authEndpoints = new Elysia();
 authEndpoints.get(
     '/login',
@@ -25,7 +35,7 @@ authEndpoints.get(
         cookie['oauth_state']!.value = state;
         const codeVerifier = client.randomPKCECodeVerifier();
         cookie['pkce_verifier']!.value = codeVerifier;
-        const redirectURL = client.buildAuthorizationUrl(OIDCConfig, {
+        const redirectURL = client.buildAuthorizationUrl(await getOIDCConfig(), {
             redirect_uri: env.OAUTH_RELAY_URL,
             scope: 'openid email profile',
             state,
@@ -76,8 +86,9 @@ authEndpoints.get(
         // redirect_uri must match the relay's
         const callbackURL = new URL(env.OAUTH_RELAY_URL);
         callbackURL.search = new URL(request.url).search;
+        const config = await getOIDCConfig();
         const tokens = await client
-            .authorizationCodeGrant(OIDCConfig, callbackURL, { expectedState, pkceCodeVerifier })
+            .authorizationCodeGrant(config, callbackURL, { expectedState, pkceCodeVerifier })
             .catch((e) => {
                 console.error(e);
                 notifySlack(
