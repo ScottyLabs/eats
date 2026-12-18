@@ -4,9 +4,9 @@
   "description": "CMU Eats Dining API",
   "main": "src/main.ts",
   "scripts": {
-    "dev": "deno run -A --watch src/main.ts",
-    "build": "deno compile --frozen --no-check -A --cached-only --node-modules-dir=none --exclude-unused-npm --include drizzle --output dist/bin/dining-api src/main.ts",
-    "start": "deno run -A src/main.ts",
+    "dev": "dotenv -- tsx watch src/server.ts",
+    "build": "node build.mjs",
+    "start": "NODE_ENV=production node --enable-source-maps dist/main.js",
     "test": "dotenv -e .env.test -- vitest",
     "test:coverage": "dotenv -e .env.test -- vitest --coverage",
     "typecheck": "tsc",
@@ -61,9 +61,10 @@
     "dotenv": "^17.2.0",
     "dotenv-cli": "^8.0.0",
     "npm-check-updates": "^18.0.1",
+    "esbuild": "^0.28.2",
     "openapi-typescript": "^7.13.0",
-    "typescript": "^5.9",
-    "vitest": "^5.0.1"
+    "tsx": "^4.20.3",
+    "typescript": "^5.9"
   },
   "type": "module"
 }
