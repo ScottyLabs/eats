@@ -17,6 +17,7 @@
     "format": "oxfmt --check .",
     "format:fix": "oxfmt --write .",
     "test": "vitest",
+    "check": "status=0; pnpm format || status=1; pnpm lint || status=1; pnpm typecheck || status=1; vitest run --coverage || status=1; exit $status",
     "db:start": "docker compose up -d postgres",
     "db:stop": "docker compose stop postgres"
   },
