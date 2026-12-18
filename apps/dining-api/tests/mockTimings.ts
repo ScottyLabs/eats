@@ -105,6 +105,7 @@ export function setUpArbitraryTest(
         }
         return html;
     };
+    if (!serverDate.isValid) throw new Error("invalid server date")
     mockAxiosGETMethod({
         conceptListHTML: getFileContent('html/listconcepts-just-113.html'),
         soupsHTML: getFileContent('html/blank.html'),
@@ -113,6 +114,6 @@ export function setUpArbitraryTest(
             expect(id).toBe('113');
             return fillInHtml(getFileContent('html/concepts/113-completely-customizable.html'));
         },
-        serverDate,
+        serverDate: serverDate as DateTime<true>,
     });
 }
