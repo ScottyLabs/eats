@@ -103,7 +103,7 @@ authEndpoints.get(
                 email: jwt.email,
                 firstName: jwt.given_name ?? jwt.name,
                 lastName: jwt.family_name,
-                googleId: jwt.sub,
+                keycloakId: jwt.sub,
                 pfpURL: jwt.picture,
             });
             if (sessionId !== undefined) {
@@ -163,7 +163,7 @@ authEndpoints.get(
         response: t.Object({
             user: t.Nullable(
                 t.Object({
-                    googleId: t.String(),
+                    googleId: t.Nullable(t.String()),
                     id: t.Number(),
                     email: t.String(),
                     firstName: t.Nullable(t.String()),

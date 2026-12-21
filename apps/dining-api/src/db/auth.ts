@@ -9,7 +9,8 @@ interface User {
     lastName: string | undefined;
     pfpURL: string | undefined;
     email: string | undefined;
-    googleId: string | undefined;
+    /** the `sub` claim of the Keycloak ID token */
+    keycloakId: string | undefined;
 }
 
 /**
@@ -19,17 +20,16 @@ interface User {
  * @returns User session id, or undefined if failed to create session
  */
 export async function createUserSession(db: DBType, user: User) {
-    if (user.googleId === undefined) return;
+    if (user.keycloakId === undefined) return;
     if (user.email === undefined || user.email.match(/^.+@(?:[^@]+\.)?cmu\.edu$/i) === null) {
         notifySlack(`Skipped adding user with email ${user.email}`);
         return;
     }
-    let dbUserEntry = (await db.select().from(userTable).where(eq(userTable.googleId, user.googleId)))[0];
-    dbUserEntry = await createOrUpdateUser(
-        db,
-        { ...user, googleId: user.googleId, email: user.email }, // just to pass typechecking
-        dbUserEntry?.id,
-    );
+    const dbUserEntry = await createOrUpdateUser(db, {
+        ...user,
+        keycloakId: user.keycloakId,
+        email: user.email.toLowerCase(),
+    });
     if (dbUserEntry === undefined) return;
 
     const newSession = (
@@ -44,25 +44,36 @@ export async function createUserSession(db: DBType, user: User) {
     )[0];
     return newSession?.sessionId;
 }
-async function createOrUpdateUser(
-    db: DBType,
-    user: User & { googleId: string; email: string },
-    userId: number | undefined,
-) {
+/**
+ * Finds the user by their Keycloak account, falling back to their email. Users from before the move to Keycloak
+ * (who signed in with Google) have no Keycloak id yet, so their first Keycloak login links their account by email,
+ * keeping their reviews. Keycloak only signs in CMU users through Entra, so the email is trustworthy.
+ */
+async function createOrUpdateUser(db: DBType, user: User & { keycloakId: string; email: string }) {
+    const profile = {
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        pictureUrl: user.pfpURL,
+    };
+    const linkedUser = (await db.select().from(userTable).where(eq(userTable.keycloakId, user.keycloakId)))[0];
+    if (linkedUser !== undefined) {
+        return (
+            await db
+                .update(userTable)
+                .set({ ...profile, updatedAt: new Date() })
+                .where(eq(userTable.id, linkedUser.id))
+                .returning()
+        )[0];
+    }
+    // the email is unique, so concurrent first logins also end up with a single user
     return (
         await db
             .insert(userTable)
-            .values({
-                id: userId, // user id will get generated automatically if we pass in undefined
-                googleId: user.googleId,
-                firstName: user.firstName,
-                lastName: user.lastName,
-                email: user.email,
-                pictureUrl: user.pfpURL,
-            })
+            .values({ ...profile, keycloakId: user.keycloakId })
             .onConflictDoUpdate({
-                target: userTable.id,
-                set: conflictUpdateSet(userTable, ['updatedAt', 'email', 'firstName', 'lastName', 'pictureUrl']),
+                target: userTable.email,
+                set: conflictUpdateSet(userTable, ['updatedAt', 'keycloakId', 'firstName', 'lastName', 'pictureUrl']),
             })
             .returning()
     )[0];

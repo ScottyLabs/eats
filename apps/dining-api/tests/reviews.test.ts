@@ -52,7 +52,7 @@ const reviewTest = dbTest.extend<{
             conceptId: 9,
         });
         const userSessionId1 = await createUserSession(db, {
-            googleId: 'g',
+            keycloakId: 'k',
             firstName: '',
             lastName: '',
             email: 'a1@cmu.edu',
@@ -60,7 +60,7 @@ const reviewTest = dbTest.extend<{
         });
         const user1 = (await fetchUserSession(db, userSessionId1!))!;
         const userSessionId2 = await createUserSession(db, {
-            googleId: 'g2',
+            keycloakId: 'k2',
             firstName: '',
             lastName: '',
             email: 'a2@cmu.edu',

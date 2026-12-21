@@ -33,7 +33,10 @@ paths:
                       - pictureUrl
                     properties:
                       googleId:
-                        type: string
+                        nullable: true
+                        type:
+                          - string
+                          - "null"
                       id:
                         type: number
                       email:

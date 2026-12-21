@@ -213,7 +213,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         user: (({
-                            googleId: string;
+                            googleId: ((string | null) | null) | null;
                             id: number;
                             email: string;
                             firstName: ((string | null) | null) | null;
