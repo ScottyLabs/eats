@@ -32,38 +32,5 @@ services:
     ports:
       - "127.0.0.1:8090:8090"
 
-  api:
-    build:
-      context: .
-      dockerfile: apps/dining-api/Dockerfile
-    env_file:
-      - path: .env
-        required: false
-    environment:
-      DATABASE_URL: postgresql://postgres:donotuseinproduction@postgres:5432/dining_api
-      PORT: "5010"
-      APP_URL: http://localhost:5010
-      # scrape on startup so a fresh database has locations
-      DEV_DONT_FETCH: "false"
-      # placeholders so the API starts without a .env (login and the map need the real values)
-      ENV: ${ENV:-dev}
-      SLACK_BACKEND_WEBHOOK_URL: ${SLACK_BACKEND_WEBHOOK_URL:-}
-      SLACK_FRONTEND_WEBHOOK_URL: ${SLACK_FRONTEND_WEBHOOK_URL:-}
-      SLACK_MAIN_CHANNEL_WEBHOOK_URL: ${SLACK_MAIN_CHANNEL_WEBHOOK_URL:-}
-      KEYCLOAK_URL: ${KEYCLOAK_URL:-}
-      KEYCLOAK_REALM: ${KEYCLOAK_REALM:-}
-      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
-      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
-      OAUTH_RELAY_URL: ${OAUTH_RELAY_URL:-http://127.0.0.1:8090/oauth2/callback}
-      MAPKIT_JS_TEAM_ID: ${MAPKIT_JS_TEAM_ID:-}
-      MAPKIT_JS_KEY_ID: ${MAPKIT_JS_KEY_ID:-}
-      MAPKIT_JS_AUTH_KEY: ${MAPKIT_JS_AUTH_KEY:-}
-      MAPKIT_ALLOWED_ORIGINS: ${MAPKIT_ALLOWED_ORIGINS:-http://localhost:5173}
-    ports:
-      - "127.0.0.1:5010:5010"
-    depends_on:
-      postgres:
-        condition: service_healthy
-
 volumes:
   postgres_data:

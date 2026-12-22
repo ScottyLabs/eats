@@ -8,6 +8,7 @@
     "dev": "pnpm --parallel --filter @cmueats/web --filter @cmueats/api dev",
     "dev:web": "pnpm --filter @cmueats/web dev",
     "dev:api": "pnpm --filter @cmueats/api dev",
+    "env:init": "cp .env.example ~/.config/cmueats.env; ln -s ~/.config/cmueats.env .env",
     "build": "pnpm --filter @cmueats/web build && pnpm --filter @cmueats/api build",
     "build:web": "pnpm --filter @cmueats/web build",
     "build:api": "pnpm --filter @cmueats/api build",

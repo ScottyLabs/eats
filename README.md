@@ -2,9 +2,9 @@
 
 This is the monorepo for CMUEats™, an app that keep track of the statuses of various dining locations across the Pittsburgh campus of Carnegie Mellon University.
 
-Visit the site at [https://cmueats.com], and the staging version at [https://eats-web-staging.scottylabs.net].
+Visit the site at <https://cmueats.com>, and the staging version at <https://eats-web-staging.scottylabs.net>.
 
-Visit the api at [https://api.cmueats.com/], and the staging version at [https://eats-api-staging.scottylabs.net/].
+Visit the api at <https://api.cmueats.com/>, and the staging version at <https://eats-api-staging.scottylabs.net/>.
 
 ## Monorepo
 
@@ -17,14 +17,14 @@ pnpm install
 
 ## Local development
 
-You only need pnpm, and [Docker](https://docs.docker.com/get-docker/) if you want to run the backend. Nix is not required.
+You need `pnpm` and `docker` if you want to run the backend.
 
 ```sh
-cp .env.example .env  # shared by both apps, see the comments in it for every option
+pnpm env:init # this creates cmueats.env in ~/.configs and symlink it to .env so that the env can be shared between different worktrees
 ```
 
-- Frontend only: `VITE_API_URL` defaults to the staging API, so `pnpm dev:web` is all you need. To use your own backend instead, run `docker compose up -d` (Postgres, the ricochet login relay and the Dining API on port 5010) and set `VITE_API_URL=http://localhost:5010`.
-- Backend: run `docker compose up -d postgres ricochet`, then `pnpm dev` to start both apps from source.
+- Frontend only: `VITE_API_URL` defaults to the staging API, so running `pnpm dev:web` to start the frontend is all you need.
+- Full-stack: run `docker compose up -d`, then `pnpm dev` to start both apps from source for hot reloading. Also remember to set `VITE_API_URL` to `localhost:5010` to use the local backend instead of the staging one.
 
 See the READMEs in [apps/web](apps/web/README.md) and [apps/dining-api](apps/dining-api/README.md) for details.
 

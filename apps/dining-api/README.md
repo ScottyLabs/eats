@@ -22,16 +22,17 @@ If you already have the node_modules folder or package-lock.json from previous v
 
 Now install the dependencies by 'cd'-ing into the root of the repository and running:
 
-```
+```sh
 pnpm install
 ```
 
-Then copy `.env.example` to `.env` in the repository root and fill in the values (ask on Slack). The comments in it explain each option. Start your local database and the login relay, and then the API, with
+Then initialize the `.env` by running `pnpm env:init` and fill in the values (ask on Slack).
 
-```bash
-docker compose up -d postgres ricochet # or `pnpm db:start` for just the database
-cd apps/dining-api
-pnpm db:push # if this is your first time running the db
+Start your local database and the login relay, and then the API, with
+
+```sh
+docker compose up -d
+pnpm db:push # QUESTION: do we need to push or if drizzle automatically applies the migrations for us?
 pnpm dev
 ```
 

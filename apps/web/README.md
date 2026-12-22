@@ -87,7 +87,7 @@ This uses the deployed staging API and its staging database. Logging in works in
 
 1. Start the dining-api backend, either in Docker (no backend setup needed besides the secrets in `.env` for login and the map):
 
-   ```
+   ```sh
    docker compose up -d
    ```
 
@@ -99,7 +99,7 @@ This uses the deployed staging API and its staging database. Logging in works in
    VITE_API_URL=http://localhost:5010
    ```
 
-   ```
+   ```sh
    pnpm run dev
    ```
 
@@ -111,8 +111,10 @@ This uses the deployed staging API and its staging database. Logging in works in
 
 ## Updating the OpenAPI spec types
 
-Update the `api.yaml` file, and run
+First, update the `api.yaml` file by starting the backend server. Then go to `http://localhost:5010/openapi` and click the "Download OpenAPI Document" button. Don't forget to move the file to this directory.
 
-```shell
+Then run
+
+```sh
 pnpm run api-update
 ```
