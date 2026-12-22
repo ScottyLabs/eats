@@ -1,4 +1,4 @@
-# Runs the dining API for local development (see the root docker-compose.yml).
+# Builds the dining API for testing the production bundle locally (see apps/dining-api/README.md).
 # Build it from the repository root, which holds the pnpm lockfile. Deployments are built by kennel from flake.nix.
 FROM node:24-slim AS build
 RUN corepack enable

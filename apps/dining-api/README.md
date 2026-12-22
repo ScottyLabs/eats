@@ -46,12 +46,18 @@ When you make changes to the database schema, be sure to run `pnpm db:push` to k
 
 Before merging your PR, be sure to run `pnpm db:generate` to generate a migration file, which will then be automatically applied to the staging and production databases when deployed. (You should do this before running tests as well!)
 
-To test if the migration files work, you can run `docker compose up -d --build api` from the repository root, which builds the same bundle that kennel deploys (`pnpm build`, see `build.mjs`) and applies the migrations on startup. If it works locally, it (probably) works in production as well.
+To test if the migration files work, apply them to a fresh database by building and starting the same bundle that kennel deploys (`pnpm build`, see `build.mjs`), which applies the migrations on startup:
+
+```sh
+docker compose down --volumes && docker compose up -d # fresh database
+pnpm --filter @cmueats/api build
+pnpm --filter @cmueats/api start
+```
+
+If it starts without migration errors, it (probably) works in production as well. Use a fresh database because one created with `db:push` has no migration history, so `migrate` will fail with "relation already exists".
 
 ## Extra docker commands
 
-Follow the API's logs: `docker compose logs -f api`
-Run bash inside it (for debugging): `docker compose exec api bash`
 Stop everything + delete the database volume: `docker compose down --volumes`
 
 ## Under the hood

@@ -85,25 +85,7 @@ This uses the deployed staging API and its staging database. Logging in works in
 
 ### Method 3: setup backend server
 
-1. Start the dining-api backend, either in Docker (no backend setup needed besides the secrets in `.env` for login and the map):
-
-   ```sh
-   docker compose up -d
-   ```
-
-   or from source, following the [dining API's README](../dining-api/README.md). Both run the dining-api server on port 5010.
-
-2. Point the web app at it in `.env`, and start the frontend:
-
-   ```txt
-   VITE_API_URL=http://localhost:5010
-   ```
-
-   ```sh
-   pnpm run dev
-   ```
-
-   Logging in goes through the dev Keycloak client and the ricochet relay from `docker compose`.
+Please refer to the guide in the README at project root.
 
 ## Production/Deployment
 

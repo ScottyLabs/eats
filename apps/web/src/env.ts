@@ -8,7 +8,7 @@ const envSchema = z.object({
             return `${urlObj.protocol}//${urlObj.host}`;
         })
         .or(z.literal('local'))
-        .default(''),
+        .default('https://eats-api-staging.scottylabs.net'),
     PUBLIC_POSTHOG_KEY: z.string().optional(),
     PUBLIC_POSTHOG_HOST: z.string().optional(),
 });

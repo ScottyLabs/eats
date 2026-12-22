@@ -20,11 +20,13 @@ pnpm install
 You need `pnpm` and `docker` if you want to run the backend.
 
 ```sh
-pnpm env:init # this creates cmueats.env in ~/.configs and symlink it to .env so that the env can be shared between different worktrees
+pnpm env:init # this creates cmueats.env in ~/.config and symlink it to .env so that the env can be shared between different worktrees
 ```
 
+> If you have developed cmueats before pr #866, please run `docker compose down -v` first to remove the old volumn data since the pr upgrades the docker postgresql to v19. Remind you that this will delete all the data in the db, so proceed with caution.
+
 - Frontend only: `VITE_API_URL` defaults to the staging API, so running `pnpm dev:web` to start the frontend is all you need.
-- Full-stack: run `docker compose up -d`, then `pnpm dev` to start both apps from source for hot reloading. Also remember to set `VITE_API_URL` to `localhost:5010` to use the local backend instead of the staging one.
+- Full-stack: run `docker compose up -d`, then `pnpm dev` to start both apps from source for hot reloading. Also remember to set `VITE_API_URL` to `http://localhost:5010` to use the local backend instead of the staging one.
 
 See the READMEs in [apps/web](apps/web/README.md) and [apps/dining-api](apps/dining-api/README.md) for details.
 

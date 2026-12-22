@@ -8,7 +8,7 @@
     "dev": "pnpm --parallel --filter @cmueats/web --filter @cmueats/api dev",
     "dev:web": "pnpm --filter @cmueats/web dev",
     "dev:api": "pnpm --filter @cmueats/api dev",
-    "env:init": "cp .env.example ~/.config/cmueats.env; ln -s ~/.config/cmueats.env .env",
+    "env:init": "sh scripts/env-init.sh",
     "build": "pnpm --filter @cmueats/web build && pnpm --filter @cmueats/api build",
     "build:web": "pnpm --filter @cmueats/web build",
     "build:api": "pnpm --filter @cmueats/api build",
@@ -20,7 +20,12 @@
     "test": "vitest",
     "check": "status=0; pnpm format || status=1; pnpm lint || status=1; pnpm typecheck || status=1; vitest run --coverage || status=1; exit $status",
     "db:start": "docker compose up -d postgres",
-    "db:stop": "docker compose stop postgres"
+    "db:stop": "docker compose stop postgres",
+    "db:push": "pnpm --filter @cmueats/api db:push",
+    "db:generate": "pnpm --filter @cmueats/api db:generate",
+    "db:migrate": "pnpm --filter @cmueats/api db:migrate",
+    "db:studio": "pnpm --filter @cmueats/api db:studio",
+    "db:check-migrations": "pnpm --filter @cmueats/api db:check-migrations"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.0.1",

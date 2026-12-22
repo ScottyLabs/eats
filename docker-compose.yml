@@ -1,11 +1,10 @@
 # Local development only, deployments are built by kennel from flake.nix.
-#   frontend only:  docker compose up -d                  (postgres, ricochet and the API on :5010)
-#   backend:        docker compose up -d postgres ricochet, then `pnpm dev`
+# `docker compose up -d` will start postgres for db, ricochet for login relay
 name: cmueats
 
 services:
   postgres:
-    image: postgres:17.5
+    image: postgres:19.0
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: donotuseinproduction
@@ -13,7 +12,7 @@ services:
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s

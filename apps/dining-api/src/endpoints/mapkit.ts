@@ -18,15 +18,12 @@ export function signMapkitToken(iat: number): string {
     };
 
     const token = jwt.sign(payload, auth_key, { header });
-    console.info({
-        title: 'MapKit JS token generated successfully',
-        summary: `Origin: ${payload.origin}, expires in ${env.MAPKIT_JS_TTL} seconds.`,
-    });
-
     return token;
 }
 
-export const mapkitEndpoints = new Elysia();
+export const mapkitEndpoints = new Elysia().onStart(() => {
+    console.warn(`MapKit tokens are valid for: ${mapkitOrigins(env.MAPKIT_ALLOWED_ORIGINS, env.APP_URL)}`);
+});
 
 mapkitEndpoints.get(
     '/mapkit-token',
