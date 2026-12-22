@@ -66,4 +66,21 @@ describe('mapkit token signing', () => {
         expect(payload.iat).toBeGreaterThanOrEqual(before);
         expect(payload.exp).toBe(payload.iat! + 3600);
     });
+
+    test('the endpoint rejects requests from origins that are not allowed', async () => {
+        const response = await mapkitEndpoints.handle(
+            new Request('http://localhost/mapkit-token', { headers: { origin: 'https://evil.example' } }),
+        );
+        expect(response.status).toBe(403);
+        expect(await response.text()).toBe('Origin is not allowed to request a MapKit token');
+    });
+
+    test('the endpoint allows requests from configured origins and the derived site origin', async () => {
+        for (const origin of ['https://cmueats.com', 'https://eats-web-pr-866.scottylabs.net']) {
+            const response = await mapkitEndpoints.handle(
+                new Request('http://localhost/mapkit-token', { headers: { origin } }),
+            );
+            expect(response.status).toBe(200);
+        }
+    });
 });

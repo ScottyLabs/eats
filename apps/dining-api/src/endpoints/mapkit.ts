@@ -1,7 +1,14 @@
 import jwt from 'jsonwebtoken';
-import Elysia, { t } from 'elysia';
+import Elysia, { status, t } from 'elysia';
 import { env } from 'env';
 import { mapkitOrigins } from 'utils/mapkit';
+
+function isAllowedOrigin(origin: string | null): boolean {
+    if (origin === null) return true; // non-browser clients do not send Origin
+    if (!URL.canParse(origin)) return false;
+    const allowed = mapkitOrigins(env.MAPKIT_ALLOWED_ORIGINS, env.APP_URL).split(',');
+    return allowed.includes(new URL(origin).origin);
+}
 
 export function signMapkitToken(iat: number): string {
     const payload = {
@@ -27,7 +34,10 @@ export const mapkitEndpoints = new Elysia().onStart(() => {
 
 mapkitEndpoints.get(
     '/mapkit-token',
-    () => {
+    ({ request }) => {
+        if (!isAllowedOrigin(request.headers.get('origin'))) {
+            return status(403, 'Origin is not allowed to request a MapKit token');
+        }
         const iat = Math.floor(Date.now() / 1000);
         return { token: signMapkitToken(iat) };
     },
