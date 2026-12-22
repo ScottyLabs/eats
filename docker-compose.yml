@@ -19,7 +19,7 @@ services:
       timeout: 5s
       retries: 10
 
-  # OAuth relay that the dev Keycloak client redirects to (http://127.0.0.1:8090/oauth2/callback)
+  # OAuth relay that the dev Keycloak client redirects to (http://localhost:8090/oauth2/callback)
   ricochet:
     build:
       context: docker

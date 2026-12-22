@@ -38,7 +38,7 @@ pnpm dev
 
 `pnpm db:push` syncs your local database with `src/db/schema.ts`. Run it once whenever you create or reset a database (for example after `docker compose down --volumes`), and again after you change the schema. `pnpm dev` does not apply schema changes by itself: if you forget `db:push` on a fresh database, the API still starts, but requests fail with PostgreSQL `relation "..." does not exist` errors and the background location refresh cannot save data.
 
-`pnpm dev` from the repository root starts the API and the web app together. Set `VITE_API_URL=http://localhost:5010` in `.env` so the web app talks to your local API. Logging in goes through the dev Keycloak client (`KEYCLOAK_*` and `OIDC_*` in `.env`), which redirects to the ricochet relay on port 8090 and from there back to the API.
+`pnpm dev` from the repository root starts the API and the web app together. Set `VITE_API_URL=http://localhost:5010` in `.env` so the web app talks to your local API. Logging in goes through the dev Keycloak client (`KEYCLOAK_*` and `OIDC_*` in `.env`), which redirects to the ricochet relay at `http://localhost:8090/oauth2/callback` and from there back to the API.
 
 To see the contents of the database, I recommend using DBeaver. You can also run `pnpm db:studio` to start up drizzle studio
 
