@@ -52,6 +52,7 @@
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.1",
+    "@types/apple-mapkit-js-browser": "^5.78.1",
     "@types/luxon": "^3.7.1",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",

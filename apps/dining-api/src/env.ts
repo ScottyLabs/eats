@@ -36,7 +36,7 @@ const envSchema = z.object({
     MAPKIT_JS_TEAM_ID: z.string(),
     MAPKIT_JS_KEY_ID: z.string(),
     MAPKIT_JS_AUTH_KEY: z.string(),
-    MAPKIT_JS_TTL: z.coerce.number().default(31_536_000), // 1 year
+    MAPKIT_JS_TTL: z.coerce.number().default(3600), // 1 hour
     MAPKIT_ALLOWED_ORIGINS: z.string().default(''),
     APP_URL: z.string(),
 });

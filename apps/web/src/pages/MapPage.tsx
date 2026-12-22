@@ -1,12 +1,11 @@
 import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Map, Marker, ColorScheme, PointOfInterestCategory } from 'mapkit-react';
 import { ILocation_Full } from '../types/locationTypes';
 import { mapMarkerBackgroundColors, mapMarkerTextColors } from '../constants/colors';
-import env from '../env';
 import { DrawerAPIContextProvider, useDrawerAPIContext } from '../contexts/DrawerAPIContext';
 import Drawer from '../components/Drawer';
 import css from './MapPage.module.css';
+import { loadMapkit } from '../util/mapkit';
 
 function abbreviate(longName: string) {
     const importantPart = longName.split(/(-|\(|'|&| at )/i)[0]!.trim();
@@ -23,7 +22,7 @@ function abbreviate(longName: string) {
  */
 const stripVarFromString = (varString: string) => varString.match(/var\((.+)\)/)?.[1] ?? '';
 
-function MapSection({ locations, token }: { locations: ILocation_Full[]; token: string }) {
+function MapSection({ locations }: { locations: ILocation_Full[] }) {
     const { setDrawerActiveId, closeDrawer, selectedId } = useDrawerAPIContext();
     const cameraBoundary = useMemo(
         () => ({
@@ -47,7 +46,9 @@ function MapSection({ locations, token }: { locations: ILocation_Full[]; token: 
     const derivedRootColors = useMemo(() => window.getComputedStyle(document.body), []);
     return (
         <Map
-            token={token}
+            // we leave the token empty to let the custom loader fill it in for us
+            token=""
+            load={loadMapkit}
             colorScheme={ColorScheme.Dark}
             initialRegion={initialRegion}
             excludedPOICategories={[PointOfInterestCategory.Restaurant]}
@@ -87,22 +88,12 @@ function MapSection({ locations, token }: { locations: ILocation_Full[]; token: 
     );
 }
 function MapPage({ locations }: { locations: ILocation_Full[] | undefined }) {
-    const { data: token } = useQuery({
-        queryKey: ['mapkit-token'],
-        queryFn: async () => {
-            const response = await fetch(`${env.PUBLIC_API_URL}/mapkit/token`);
-            if (!response.ok) throw new Error(`MapKit token request failed with status ${response.status}`);
-            return await response.text();
-        },
-        staleTime: Infinity,
-    });
-
     return (
         <DrawerAPIContextProvider>
             <div className={css['map-page']}>
-                {locations && token && (
+                {locations && (
                     <div className={css['map-page__map-container']}>
-                        <MapSection locations={locations} token={token} />
+                        <MapSection locations={locations} />
                     </div>
                 )}
                 <Drawer locations={locations} />
