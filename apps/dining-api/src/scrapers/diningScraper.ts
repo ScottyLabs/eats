@@ -1,4 +1,4 @@
-import { getHTMLResponse } from '../utils/requestUtils';
+import { getHTMLResponseFromDiningSite } from '../utils/requestUtils';
 import { load } from 'cheerio';
 import LocationBuilder from '../containers/locationBuilder';
 import { retrieveSpecials } from '../containers/specials/specialsBuilder';
@@ -35,7 +35,7 @@ export default class DiningScraper {
     }
 
     private async initializeLocationBuildersFromMainPage(): Promise<LocationBuilder[]> {
-        const { body: mainPageHTML } = await getHTMLResponse(new URL(DiningScraper.DINING_URL));
+        const { body: mainPageHTML } = await getHTMLResponseFromDiningSite(new URL(DiningScraper.DINING_URL));
         const mainContainer = load(mainPageHTML)('div.conceptCards');
         const linkHeaders = mainContainer.find('div.card');
 
@@ -47,8 +47,8 @@ export default class DiningScraper {
 
     private async fetchSpecials(): Promise<[Record<number, ISpecial[]>, Record<number, ISpecial[]>]> {
         return await Promise.all([
-            retrieveSpecials((await getHTMLResponse(new URL(DiningScraper.DINING_SPECIALS_URL))).body),
-            retrieveSpecials((await getHTMLResponse(new URL(DiningScraper.DINING_SOUPS_URL))).body),
+            retrieveSpecials((await getHTMLResponseFromDiningSite(new URL(DiningScraper.DINING_SPECIALS_URL))).body),
+            retrieveSpecials((await getHTMLResponseFromDiningSite(new URL(DiningScraper.DINING_SOUPS_URL))).body),
         ]);
     }
 }

@@ -29,10 +29,13 @@ export interface ISpecial {
 
 export interface IFullTimeRange {
     year: number;
+    /** 1-12 */
     month: number;
+    /** 1-30 */
     day: number;
+    /** 0 to 24*60-1, inclusive */
     startMinutesFromMidnight: number;
-    /** Can be less than start if the time slot wraps around to the next day (eg. 2 PM - 2 AM) */
+    /** 0 to 24*60-1, inclusive. Can be less than start if the time slot wraps around to the next day (eg. 2 PM - 2 AM) */
     endMinutesFromMidnight: number;
 }
 export interface ICoordinate {

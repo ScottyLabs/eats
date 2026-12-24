@@ -1,4 +1,4 @@
-import { getHTMLResponse } from 'utils/requestUtils';
+import { getHTMLResponseFromDiningSite } from 'utils/requestUtils';
 import { Element, load } from 'cheerio';
 import { getAllTimeSlotsFromSchedule } from './timeBuilder';
 import { ICoordinate, IDate, ILocation, ISpecial, IFullTimeRange } from '../types';
@@ -62,7 +62,7 @@ export default class LocationBuilder {
         const conceptURL = this.getConceptLink();
         if (!conceptURL) return;
 
-        const { body, serverDate } = await getHTMLResponse(conceptURL);
+        const { body, serverDate } = await getHTMLResponseFromDiningSite(conceptURL);
         const $ = load(body);
         this.url = conceptURL.toString();
         this.description = $('div.description p').text().trim();

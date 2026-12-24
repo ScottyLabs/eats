@@ -1,5 +1,6 @@
 import axios, { AxiosError } from 'axios';
 import { env } from 'env';
+import { newTimeoutSignal } from './requestUtils';
 async function wait(ms: number) {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -24,6 +25,7 @@ export async function notifySlack(message: string, slackUrl: string = env.SLACK_
                 headers: {
                     'Content-Type': 'application/json',
                 },
+                signal: newTimeoutSignal(10)
             },
         );
     } catch (error) {
