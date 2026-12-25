@@ -507,6 +507,25 @@ test.each([
         },
         expected: ['CLOSED', 'Open 24 hours', 'CLOSED', 'CLOSED', 'CLOSED', 'CLOSED', 'CLOSED'], // removes trivial time slots
     },
+    {
+        input: {
+            times: [{ start: date('1/1/26 11:59 PM'), end: date('1/2/26 4:00 AM') }],
+
+            now: dateObj('1/2/26 11:59 PM'),
+        },
+        expected: ['12:00 AM - 4:00 AM', 'CLOSED', 'CLOSED', 'CLOSED', 'CLOSED', 'CLOSED', 'CLOSED'], // removes trivial time slots
+    },
+    {
+        input: {
+            // 1:30 AM 11/1/26, UTC -4 
+            // to 1:05 AM 11/1/26 UTC -5. 
+            // it's the janky case xd
+            times: [{ start: 1793511000000, end: 1793511000000 + 35 * 60 * 1000 }],
+
+            now: dateObj('11/1/26 11:59 PM'),
+        }, // looks like it wraps around to 1:05 AM the NEXT day, but noooo it's just DST doing what DST does
+        expected: ['1:30 AM - 1:05 AM', 'CLOSED', 'CLOSED', 'CLOSED', 'CLOSED', 'CLOSED', 'CLOSED'], // removes trivial time slots
+    },
 ])('getTimeSlotsString, new cases %#', ({ input, expected }) => {
     expect(next7DaysReadableString(input.times, input.now)).toEqual(expected);
 });

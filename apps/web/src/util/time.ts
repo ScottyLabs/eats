@@ -115,11 +115,11 @@ export function next7DaysReadableString(times: ITimeRangeList, today: DateTime) 
             endDateBoundary = endDateBoundary.minus({ hours: 1 }); // crude subtraction, but it's mostly fine (we just need human-readable times at the end of the day *pun intended* ahahha does anyone read these comments. leave a like if you're reading this in 2027!! can't believe this code has been around for that long. The author has probably graduated now)
         }
         const endDate = first!.end;
-        if (endDate <= endDateBoundary) {
+        if (startDate.startOf("day") >= today.startOf("day") && endDate <= endDateBoundary) {
             brokenDownTimeSlots.push({ start: startDate, end: endDate });
             timesAsDateTimes = rest;
         } else {
-            // cap `first` at midnight
+            // cap `first` (our current interval) at midnight
             const midnightOfStart = startDate.endOf('day');
             brokenDownTimeSlots.push({ start: startDate, end: midnightOfStart });
             timesAsDateTimes = [{ start: midnightOfStart.plus({ milliseconds: 1 }), end: endDate }, ...rest];
@@ -143,7 +143,6 @@ export function next7DaysReadableString(times: ITimeRangeList, today: DateTime) 
         }
         listByDate.push(stringsForThatDay.join(', ') || 'CLOSED');
     } // this works because `brokenDownTimeSlots` is sorted
-
     return listByDate;
 }
 
