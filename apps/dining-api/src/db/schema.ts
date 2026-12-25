@@ -131,8 +131,11 @@ export const userTable = pgTable(
     'users',
     {
         id: integer('id').notNull().generatedByDefaultAsIdentity().primaryKey(),
-        googleId: text('google_id').notNull(),
-        email: text('email').notNull(),
+        /** only set for users who signed in with Google before the move to Keycloak */
+        googleId: text('google_id'),
+        keycloakId: text('keycloak_id').unique(),
+        /** always lowercase; legacy users are linked to their Keycloak account by it */
+        email: text('email').notNull().unique(),
         firstName: text('first_name'),
         lastName: text('last_name'),
         pictureUrl: text('picture_url'),

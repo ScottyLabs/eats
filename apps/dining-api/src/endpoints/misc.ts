@@ -132,7 +132,6 @@ miscEndpoints.post(
 async function _sendEmail({ locationName, message }: { locationName: string; message: string }) {
     const received = await sendEmail(
         env.ALERT_EMAIL_SEND,
-        env.ALERT_EMAIL_CC,
         `[CMU Eats] Report for ${locationName}`,
         `${message}\n\nBest,\nCMU Eats automated report system`,
     ).catch(async (error) => {

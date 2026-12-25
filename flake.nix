@@ -1,116 +1,125 @@
 {
   description = "CMUEats monorepo (web + dining-api)";
 
+  nixConfig = {
+    extra-substituters = [ "https://cache.scottylabs.org" ];
+    extra-trusted-public-keys = [
+      "deploy-01.scottylabs.org-1:TtFRYjsx76lUXkCDvobNkTFZGOeLZFKTzdKX9oyiCcY="
+    ];
+  };
+
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    scottylabs = {
-      url = "git+https://git.cmu.dev/ScottyLabs/kennel";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    scottylabs.url = "git+https://git.cmu.dev/ScottyLabs/kennel";
+    nixpkgs.follows = "scottylabs/nixpkgs";
+    flake-parts.follows = "scottylabs/flake-parts";
   };
 
   outputs =
-    { nixpkgs, scottylabs, ... }:
-    let
-      forAllSystems = nixpkgs.lib.genAttrs [
+    inputs:
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+      imports = [ inputs.scottylabs.flakeModules.default ];
+      systems = [
         "x86_64-linux"
         "aarch64-linux"
+        "aarch64-darwin"
       ];
-    in
-    {
-      packages = forAllSystems (
-        system:
+
+      perSystem =
+        {
+          pkgs,
+          lib,
+          helpers,
+          ...
+        }:
         let
-          pkgs = nixpkgs.legacyPackages.${system};
-          nodejs_24 = pkgs.nodejs_24;
-          buildEnv = (scottylabs.mkLib pkgs).buildEnv;
-
-          pnpmDeps = pkgs.fetchPnpmDeps {
-            pname = "cmueats-monorepo";
-            version = "1.0.0";
-            src = ./.;
-            fetcherVersion = 4;
-            hash = "sha256-lpKN8Y4JQcEh2CFRX4nYq3rVZ0gcV+oYrmpOH64rRgk=";
-            pnpm = pkgs.pnpm_12;
-          };
-
-          mkPnpm =
-            {
-              pname,
-              buildPhase,
-              installPhase,
-              extraEnv ? { },
-            }:
-            pkgs.stdenv.mkDerivation {
-              version = "0.1.0";
-              src = ./.;
-              env = buildEnv // extraEnv;
-              inherit
-                pname
-                pnpmDeps
-                buildPhase
-                installPhase
-                ;
-              nativeBuildInputs = [
-                nodejs_24
-                pkgs.pnpm_12
-                pkgs.pnpmConfigHook
-              ];
+          # kennel patches every native binary in node_modules, and the clipboardy package (from serve) ships an
+          # xsel binary linking X11, which none of the outputs use
+          buildPnpmPackage =
+            args:
+            (helpers.buildPnpmPackage args).overrideAttrs {
+              autoPatchelfIgnoreMissingDeps = [ "libX11.so.6" ];
             };
 
-          apiBuildDir = mkPnpm {
-            pname = "api";
-            buildPhase = ''
-              runHook preBuild
-              pnpm build:api
-              runHook postBuild
-            '';
-            installPhase = ''
-              runHook preInstall
-              mkdir -p $out/apps
-              cp -r node_modules $out/node_modules
-              cp package.json pnpm-workspace.yaml pnpm-lock.yaml $out/
-              cp -r apps/dining-api $out/apps/dining-api
-              # drop symlinks to web node_modules, which is linked in root node_modules
-              find $out -xtype l -delete
-              runHook postInstall
-            '';
+          web = buildPnpmPackage {
+            src = ./.;
+            cwd = "apps/web";
+            pname = "eats-web";
           };
+
+          # apps/dining-api/build.mjs bundles the API into a self-contained dist/ (main.js + migrations)
+          apiBundle = buildPnpmPackage {
+            src = ./.;
+            cwd = "apps/dining-api";
+            pname = "eats-api-bundle";
+          };
+
+          api = pkgs.writeShellApplication {
+            name = "eats-api";
+            runtimeInputs = [ pkgs.nodejs_24 ];
+            # applies the migrations, then starts the server
+            text = "exec node --enable-source-maps ${apiBundle}/main.js";
+          };
+
+          # `pnpm check` (format, lint, type-check, tests with coverage) against a throwaway postgres
+          ci =
+            (buildPnpmPackage {
+              src = ./.;
+              pname = "eats-ci";
+              script = "check";
+              output = "coverage";
+            }).overrideAttrs
+              (old: {
+                nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.postgresql_19 ];
+                preBuild = old.preBuild + ''
+                  initdb --no-instructions --auth=trust -D "$TMPDIR/postgres-data" >/dev/null
+                  mkdir -p "$TMPDIR/postgres"
+                  pg_ctl -D "$TMPDIR/postgres-data" -l "$TMPDIR/postgres.log" -o "-k $TMPDIR/postgres -c listen_addresses=" -w start >/dev/null
+                  export DATABASE_URL="postgresql:///postgres?host=$TMPDIR/postgres"
+                  export PGUSER="$(id -un)"
+                '';
+              });
         in
         {
-          web = mkPnpm {
-            pname = "web";
-            # Vite only exposes VITE_* variables, but governance gives us
-            # them without the prefix. We rename them here instead
-            extraEnv = {
-              VITE_POSTHOG_KEY = buildEnv.POSTHOG_KEY or "";
-              VITE_POSTHOG_HOST = buildEnv.POSTHOG_HOST or "";
+          scottylabs = {
+            project.name = "eats";
+            postgres.enable = true;
+
+            # the dev Keycloak client redirects to this relay (docker-compose.yml runs the same one)
+            ricochet = {
+              enable = true;
+              appUrl = "http://localhost:5010";
             };
-            buildPhase = ''
-              runHook preBuild
-              pnpm build:web
-              runHook postBuild
-            '';
-            installPhase = ''
-              runHook preInstall
-              mkdir -p $out
-              cp -r apps/web/dist/. $out/
-              runHook postInstall
-            '';
           };
 
-          # after building, runs migration and then starts the api server
-          api = pkgs.writeShellApplication {
-            name = "api";
-            runtimeInputs = [ nodejs_24 ];
-            text = ''
-              cd ${apiBuildDir}/apps/dining-api
-              node_modules/.bin/drizzle-kit migrate
-              # export NODE_ENV=production
-              exec node dist/server.js
-            '';
+          # local development doesn't need nix, so CI only enforces formatters everyone can run:
+          # oxfmt runs in `pnpm check`, and of kennel's formatters only nixfmt stays
+          # (its markdown, yaml, toml and comment formatters match nothing)
+          treefmt.settings.formatter =
+            lib.genAttrs
+              [
+                "mdformat"
+                "yamlfmt"
+                "taplo"
+                "comment-wrap"
+              ]
+              (_: {
+                excludes = [ "*" ];
+              });
+
+          # allow curly quotes, em dashes and the like
+          pre-commit.settings.hooks.block-ai-slop.enable = lib.mkForce false;
+
+          sites.web = {
+            package = web;
+            spa = true;
+            customDomain = "cmueats.com";
           };
-        }
-      );
+
+          services.api = {
+            package = api;
+            customDomain = "api.cmueats.com";
+            checks.ci = ci;
+          };
+        };
     };
 }

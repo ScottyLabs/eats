@@ -1,11 +1,11 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Map, Marker, ColorScheme, PointOfInterestCategory } from 'mapkit-react';
 import { ILocation_Full } from '../types/locationTypes';
 import { mapMarkerBackgroundColors, mapMarkerTextColors } from '../constants/colors';
-import env from '../env';
 import { DrawerAPIContextProvider, useDrawerAPIContext } from '../contexts/DrawerAPIContext';
 import Drawer from '../components/Drawer';
 import css from './MapPage.module.css';
+import { loadMapkit } from '../util/mapkit';
 
 function abbreviate(longName: string) {
     const importantPart = longName.split(/(-|\(|'|&| at )/i)[0]!.trim();
@@ -22,8 +22,46 @@ function abbreviate(longName: string) {
  */
 const stripVarFromString = (varString: string) => varString.match(/var\((.+)\)/)?.[1] ?? '';
 
+function MapUnavailable() {
+    return (
+        <div className={css['map-page__map-error']} role="alert">
+            <div className="error-container">
+                <h3 className="error-container__title">Map unavailable</h3>
+                <p className="error-container__text">Please try again later or use the list view.</p>
+            </div>
+        </div>
+    );
+}
+
 function MapSection({ locations }: { locations: ILocation_Full[] }) {
+    const [mapStatus, setMapStatus] = useState<'loading' | 'ready' | 'error'>('loading');
     const { setDrawerActiveId, closeDrawer, selectedId } = useDrawerAPIContext();
+
+    useEffect(() => {
+        let active = true;
+        let removeErrorListener: (() => void) | undefined;
+
+        loadMapkit()
+            .then(() => {
+                if (!active) return;
+                const onMapkitError = (event: mapkit.InitializationEvent) => {
+                    console.error(`MapKit error: ${event.status}`);
+                    setMapStatus('error');
+                };
+                mapkit.addEventListener('error', onMapkitError);
+                removeErrorListener = () => mapkit.removeEventListener('error', onMapkitError);
+                setMapStatus('ready');
+            })
+            .catch((error) => {
+                console.error(error);
+                if (active) setMapStatus('error');
+            });
+
+        return () => {
+            active = false;
+            removeErrorListener?.();
+        };
+    }, []);
     const cameraBoundary = useMemo(
         () => ({
             centerLatitude: 40.444,
@@ -44,9 +82,13 @@ function MapSection({ locations }: { locations: ILocation_Full[] }) {
         [],
     );
     const derivedRootColors = useMemo(() => window.getComputedStyle(document.body), []);
+    if (mapStatus === 'loading') return null;
+    if (mapStatus === 'error') return <MapUnavailable />;
     return (
         <Map
-            token={env.VITE_AUTO_GENERATED_MAPKITJS_TOKEN}
+            // we leave the token empty to let the custom loader fill it in for us
+            token=""
+            load={loadMapkit}
             colorScheme={ColorScheme.Dark}
             initialRegion={initialRegion}
             excludedPOICategories={[PointOfInterestCategory.Restaurant]}
