@@ -5,13 +5,14 @@ import { notifySlack } from 'utils/slack';
 import { node } from '@elysiajs/node';
 import { deprecatedEndpoints } from 'endpoints/deprecated';
 import { openapi } from '@elysiajs/openapi';
-import { db } from 'db/db';
 import { Settings } from 'luxon';
-import { refreshDB } from 'reload';
 import { authEndpoints } from 'endpoints/auth';
 import { miscEndpoints } from 'endpoints/misc';
 import { reviewEndpoints } from 'endpoints/reviews';
-import { getAccessTokenAndUpdateRefreshToken, getAllGrubhubRestaurants } from 'scrapers/grubhubScaper';
+import { GrubhubSource } from 'reloaders/grubhub';
+import { db } from 'db/db';
+import { DiningSource } from 'reloaders/dining';
+import { Reloader } from 'reloaders/interface';
 Settings.defaultZone = 'America/New_York';
 
 export const app = new Elysia({ adapter: node() }).use(
@@ -54,18 +55,13 @@ app.use(deprecatedEndpoints);
 app.use(miscEndpoints);
 app.use(reviewEndpoints);
 
-if (!env.DEV_DONT_FETCH) {
-    setInterval(() => {
-        refreshDB(db).catch((er) => `Error in reload process: ${notifySlack(String(er))}\n${er.stack}`);
-    }, env.RELOAD_WAIT_INTERVAL);
-    refreshDB(db).catch((er) => `Error in reload process: ${notifySlack(String(er))}\n${er.stack}`);
-}
-// const token = await getAccessTokenAndUpdateRefreshToken(db);
-// console.log(token);
-
-
-const data = await getAllGrubhubRestaurants("3a3e5404-c7df-423c-bcdf-9a168e9d7349");
-
 app.listen(env.PORT, ({ hostname, port }) => {
     notifySlack(`Dining API is running at ${hostname}:${port}`);
 });
+
+
+const grubhubReloader = new Reloader(new GrubhubSource(db), env.RELOAD_WAIT_INTERVAL)
+const diningReloader = new Reloader(new DiningSource(db), env.RELOAD_WAIT_INTERVAL)
+
+grubhubReloader.kickoffInfiniteLoop();
+// diningReloader.kickoffInfiniteLoop();

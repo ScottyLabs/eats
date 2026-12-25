@@ -17,6 +17,7 @@ export function mergeTimeRanges(timeRanges: { start: number; end: number }[], sl
             mergedRanges.push(rng);
         }
     }
+
     return mergedRanges;
 }
 export function pad(n: number) {

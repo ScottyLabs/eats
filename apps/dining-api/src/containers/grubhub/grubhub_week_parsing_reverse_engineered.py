@@ -1,3 +1,5 @@
+# pylint: skip-file
+
 # The following python code (GPT reverse-engineered a decompiled version of the latest GrubHub Android apk) shows how the grubhub android app parses the 7-day time ranges
 # Hour data is formatted like the following:
 """

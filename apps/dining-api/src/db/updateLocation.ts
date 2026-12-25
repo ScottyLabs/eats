@@ -76,7 +76,11 @@ export async function addLocationDataToDb(db: DBType, location: ILocation) {
         // remove rows from whenever the scrape started from (aka remove entries corresponding to the last 7 days)
         await tx
             .delete(timesTable)
-            .where(and(eq(timesTable.locationId, internalId), and(gte(timesTable.date, todayAsSQLString))));
+            .where(and(
+                eq(timesTable.locationId, internalId),
+                gte(timesTable.date, todayAsSQLString),
+                eq(timesTable.source, "STUDENT_AFFAIRS_WEBSITE")));
+
         if (location.times.length) {
             await tx.insert(timesTable).values(
                 location.times.map((time) => ({
@@ -97,7 +101,7 @@ export async function addLocationDataToDb(db: DBType, location: ILocation) {
                 externalId: location.conceptId.toString(),
                 externalIdSource: "STUDENT_AFFAIRS_WEBSITE"
             })
-            .onConflictDoNothing({ target: externalIdToInternalIdTable.externalId });
+            .onConflictDoNothing({ target: [externalIdToInternalIdTable.externalId, externalIdToInternalIdTable.externalIdSource] });
     });
     return internalId;
 }

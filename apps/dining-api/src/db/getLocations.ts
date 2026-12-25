@@ -29,6 +29,7 @@ export async function getAllLocationsFromDB(db: DBType, now: DateTime<true>) {
         return acc;
     }, {});
 
+
     // apply overrides, merge all time intervals, and add specials
     const finalLocationData = Object.entries(locationIdToData).map(([id, data]) => {
         return {

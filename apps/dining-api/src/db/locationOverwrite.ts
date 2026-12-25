@@ -5,8 +5,8 @@ import { conflictUpdateSet } from './util';
 
 export async function applyOverrides(db: DBType, overrides: ILocationCoordinateOverwrites) {
     const idMappingTable = await db.select().from(externalIdToInternalIdTable);
-    const idMapping = idMappingTable.reduce<Record<string, string>>((acc, { internalId, externalId, type }) => {
-        if (type === 'concept_id')
+    const idMapping = idMappingTable.reduce<Record<string, string | null>>((acc, { internalId, externalId, externalIdSource }) => {
+        if (externalIdSource === 'STUDENT_AFFAIRS_WEBSITE')
             return {
                 ...acc,
                 [externalId]: internalId,
@@ -21,7 +21,7 @@ export async function applyOverrides(db: DBType, overrides: ILocationCoordinateO
                 locationId: idMapping[conceptId]!,
             };
         })
-        .filter((a) => a.locationId !== undefined);
+        .filter((a) => a.locationId !== undefined && a.locationId !== null);
     await db
         .insert(overwritesTable)
         .values(updates)

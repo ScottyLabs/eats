@@ -2,9 +2,8 @@ import axios, { AxiosResponse } from 'axios';
 import { notifySlack } from './slack';
 import { env } from 'env';
 import { DateTime } from 'luxon';
-const wait = (ms: number) => {
-    return new Promise((re) => setTimeout(re, ms));
-};
+import { wait } from './generic';
+
 /**
  *
  * @param url
@@ -35,12 +34,12 @@ export async function getHTMLResponseFromDiningSite(url: URL) {
 
 }
 
-/** reads from response.headers.date */
+/** reads from response.headers.date, returns date, in EST */
 export function getServerDateMaybe(response: AxiosResponse) {
     const attemptedParsedDate = DateTime.fromRFC2822(response.headers.date).setZone('America/New_York');
     if (!attemptedParsedDate.isValid) {
         notifySlack(
-            `<!channel> Ran into unparseable date response header! url: ${response.config.url} response headers: ${response.headers.date}`,
+            `<!channel> Ran into unparsable date response header! url: ${response.config.url} response headers: ${response.headers.date}`,
         );
     }
     return attemptedParsedDate.isValid
