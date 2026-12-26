@@ -122,12 +122,13 @@ export async function addTimeOverride(db: DBType, locationId: string, date: stri
         date: parsedDate.toSQLDate(),
         locationId: locationId,
         timeString: timeStringOverride,
+        forSource: "STUDENT_AFFAIRS_WEBSITE"
     };
     await db
         .insert(timeOverwritesTable)
         .values(rowToInsert)
         .onConflictDoUpdate({
-            target: [timeOverwritesTable.locationId, timeOverwritesTable.date],
+            target: [timeOverwritesTable.locationId, timeOverwritesTable.forSource, timeOverwritesTable.date],
             set: rowToInsert,
         });
     return true;

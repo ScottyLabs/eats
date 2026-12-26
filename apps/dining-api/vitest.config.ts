@@ -5,8 +5,15 @@ export default defineConfig({
         tsconfigPaths: true,
     },
     test: {
+        projects: ['./tests/db/vitest.config.ts',
+            {
+                test: {
+                    name: "unit tests",
+                    include: ["./tests/*.test.ts"],
+                }
+            }
+        ],
         globals: true,
-        testTimeout: 60_000,
         setupFiles: './tests/setup.ts',
         coverage: {
             provider: 'v8',

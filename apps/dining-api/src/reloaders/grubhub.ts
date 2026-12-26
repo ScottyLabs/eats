@@ -17,7 +17,7 @@ const grubhubIdToConceptId: Record<string, number | undefined> = {
   '-6012713': 114,
   '-7831768': 178,
   '-5980773': 127,
-  '-21754383': undefined, // Manna
+  '-21754383': undefined, // Manna (dining website does not have this one)
   '-6480127': 173,
   '-6010765': 155,
   '-36028343': 209,

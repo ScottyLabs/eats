@@ -212,21 +212,21 @@ describe('location review tests', () => {
                 userId: user2.id,
                 rating: 2.3,
             }),
-        ).rejects.toThrowError();
+        ).rejects.toThrow();
         await expect(
             addStarReview(db, {
                 locationId: locationId1,
                 userId: user2.id,
                 rating: 0,
             }),
-        ).rejects.toThrowError();
+        ).rejects.toThrow();
         await expect(
             addStarReview(db, {
                 locationId: locationId1,
                 userId: user2.id,
                 rating: -2,
             }),
-        ).rejects.toThrowError();
+        ).rejects.toThrow();
         expect(await getStarSummary(db, { locationId: locationId1, userId: user1.id })).toEqual({
             avg: null,
             personalRating: null,
@@ -320,7 +320,7 @@ describe('location review tests', () => {
                     voteUp: true,
                     text: 'good',
                 }),
-            ).rejects.toThrowError();
+            ).rejects.toThrow();
 
             const tagSummary1 = await getTagSummary(db, {
                 locationId: locationId1,

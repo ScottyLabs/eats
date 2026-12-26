@@ -7,7 +7,7 @@
     "dev": "dotenv -- tsx watch src/server.ts",
     "build": "rollup -c",
     "start": "NODE_ENV=production node dist/server.js",
-    "test": "dotenv -e .env.test -- vitest",
+    "test": "dotenv -e .env.test -- vitest --silent=passed-only",
     "test:coverage": "dotenv -e .env.test -- vitest --coverage",
     "__comment": "add DEBUG=testcontainers* to the test command to get testcontainers debug output",
     "typecheck": "tsc",
