@@ -61,6 +61,8 @@ async function getAllMetadata(restaurant: z.infer<typeof GrubhubEntityZod>, toke
   console.log("[grubhub] gathering all data of restaurant", restaurant.entity.name)
   const deepLinks = getDeepLinks(restaurant);
   const subRestaurantIds = getSubRestaurantIds(restaurant);
+  // we don't actually use the time_ranges provided by /topics-gateway, since they've heuristically 
+  // never actually matched the actual restaurant opening hours, and the grubhub app doesn't even display them.
   const hours = await getRestaurantHoursMultiple(subRestaurantIds, token);
   return {
     mainId: restaurant.entity.restaurant_id,
