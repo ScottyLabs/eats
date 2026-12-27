@@ -33,7 +33,10 @@ paths:
                       - pictureUrl
                     properties:
                       googleId:
-                        type: string
+                        nullable: true
+                        type:
+                          - string
+                          - "null"
                       id:
                         type: number
                       email:
@@ -54,6 +57,29 @@ paths:
                           - string
                           - "null"
       operationId: getWhoami
+  /mapkit-token:
+    get:
+      description: Return a short-lived MapKit JWT scoped to MAPKIT_ALLOWED_ORIGINS
+        for the frontend.
+      responses:
+        "200":
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - token
+                properties:
+                  token:
+                    type: string
+        "403":
+          description: Response for status 403
+          content:
+            text/plain:
+              schema:
+                type: string
+      operationId: getMapkit-token
   /:
     get:
       responses:

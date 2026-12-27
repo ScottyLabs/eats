@@ -1,20 +1,23 @@
-# this is the file that railway will run
-FROM node:24-slim AS base
-ENV PNPM_HOME="/pnpm"
-# ENV PATH="$PNPM_HOME:$PATH"
+# Builds the dining API for testing the production bundle locally (see apps/dining-api/README.md).
+# Build it from the repository root, which holds the pnpm lockfile. Deployments are built by kennel from flake.nix.
+FROM node:24-slim AS build
 RUN corepack enable
-COPY . /app
 WORKDIR /app
 
-FROM base AS prod-deps
-RUN --mount=type=cache,id=s/8ced5fd2-dd3a-4a6d-9429-f4bcf2553871-/pnpm/store,target=/pnpm/store pnpm install --prod --frozen-lockfile
+# install dependencies first so they are cached until a lockfile or package.json changes
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/dining-api/package.json apps/dining-api/
+COPY apps/web/package.json apps/web/
+RUN pnpm install --frozen-lockfile --filter @cmueats/api
 
-FROM base AS build
-RUN --mount=type=cache,id=s/8ced5fd2-dd3a-4a6d-9429-f4bcf2553871-/pnpm/store,target=/pnpm/store pnpm install --frozen-lockfile
-RUN pnpm run build
+COPY apps/dining-api apps/dining-api
+RUN pnpm --filter @cmueats/api build
 
-FROM base
-COPY --from=prod-deps /app/node_modules /app/node_modules
-COPY --from=build /app/dist /app/dist
+# dist/ is self-contained (see build.mjs), so the final image only needs node
+FROM node:24-slim
+WORKDIR /app
+COPY --from=build /app/apps/dining-api/dist ./
+USER node
 EXPOSE 5010
-CMD ["sh","./run-pnpm.sh"]
+# applies migrations, then starts the server
+CMD ["node", "--enable-source-maps", "main.js"]

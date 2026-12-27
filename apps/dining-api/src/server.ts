@@ -7,6 +7,7 @@ import { deprecatedEndpoints } from 'endpoints/deprecated';
 import { openapi } from '@elysiajs/openapi';
 import { Settings } from 'luxon';
 import { authEndpoints } from 'endpoints/auth';
+import { mapkitEndpoints } from 'endpoints/mapkit';
 import { miscEndpoints } from 'endpoints/misc';
 import { reviewEndpoints } from 'endpoints/reviews';
 import { GrubhubSource } from 'reloaders/grubhub';
@@ -52,6 +53,7 @@ app.onAfterHandle(({ responseValue }) => {
 app.use(cors());
 app.use(authEndpoints);
 app.use(deprecatedEndpoints);
+app.use(mapkitEndpoints);
 app.use(miscEndpoints);
 app.use(reviewEndpoints);
 

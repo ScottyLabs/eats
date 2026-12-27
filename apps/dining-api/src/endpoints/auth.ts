@@ -7,20 +7,40 @@ import * as client from 'openid-client';
 import { notifySlack } from 'utils/slack';
 import cookieSigner from 'cookie-signature';
 
-const OIDCConfig = await client.discovery(env.OIDC_SERVER, env.OIDC_CLIENT_ID, env.OIDC_CLIENT_SECRET);
+let OIDCConfig: Promise<client.Configuration> | undefined;
+/** discovered on the first login (and retried if it fails), so the API also starts without Keycloak settings */
+function getOIDCConfig() {
+    OIDCConfig ??= client
+        .discovery(
+            new URL(`${env.KEYCLOAK_URL}/realms/${env.KEYCLOAK_REALM}`),
+            env.OIDC_CLIENT_ID,
+            env.OIDC_CLIENT_SECRET,
+        )
+        .catch((error: unknown) => {
+            OIDCConfig = undefined;
+            throw error;
+        });
+    return OIDCConfig;
+}
 export const authEndpoints = new Elysia();
 authEndpoints.get(
     '/login',
-    ({ request, cookie, query }) => {
+    async ({ cookie, query }) => {
         const originalOrigin = query.redirectURL;
-        const curOrigin = new URL(request.url);
         if (originalOrigin === null) return new Response(null, { status: 403 });
         cookie['original_origin']!.value = originalOrigin;
-        const redirectURL = client.buildAuthorizationUrl(OIDCConfig, {
-            redirect_uri: `${curOrigin.origin}/code-exchange`,
+        const state = Buffer.from(
+            JSON.stringify({ return_to: `${env.APP_URL}/code-exchange`, csrf: crypto.randomUUID() }),
+        ).toString('base64url');
+        cookie['oauth_state']!.value = state;
+        const codeVerifier = client.randomPKCECodeVerifier();
+        cookie['pkce_verifier']!.value = codeVerifier;
+        const redirectURL = client.buildAuthorizationUrl(await getOIDCConfig(), {
+            redirect_uri: env.OAUTH_RELAY_URL,
             scope: 'openid email profile',
-            // prompt: "select_account", // force account picker
-            hd: 'andrew.cmu.edu', // idk if this excludes cmu.edu emails... (most ppl should see the login.cmu.edu screen though)
+            state,
+            code_challenge: await client.calculatePKCECodeChallenge(codeVerifier),
+            code_challenge_method: 'S256',
         });
         return new Response(null, {
             status: 303,
@@ -58,14 +78,24 @@ authEndpoints.get(
     async ({ request, cookie }) => {
         const originalOrigin = cookie['original_origin']!.value as string;
         cookie['original_origin']!.remove();
+        const expectedState = cookie['oauth_state']!.value as string;
+        cookie['oauth_state']!.remove();
+        const pkceCodeVerifier = cookie['pkce_verifier']!.value as string;
+        cookie['pkce_verifier']!.remove();
 
-        const tokens = await client.authorizationCodeGrant(OIDCConfig, new URL(request.url)).catch((e) => {
-            console.error(e);
-            notifySlack(
-                `<!channel> OIDC code exchange failed with error ${e} ${JSON.stringify(e.cause)} CODE: ${e.code}`,
-            );
-            return undefined;
-        });
+        // redirect_uri must match the relay's
+        const callbackURL = new URL(env.OAUTH_RELAY_URL);
+        callbackURL.search = new URL(request.url).search;
+        const config = await getOIDCConfig();
+        const tokens = await client
+            .authorizationCodeGrant(config, callbackURL, { expectedState, pkceCodeVerifier })
+            .catch((e) => {
+                console.error(e);
+                notifySlack(
+                    `<!channel> OIDC code exchange failed with error ${e} ${JSON.stringify(e.cause)} CODE: ${e.code}`,
+                );
+                return undefined;
+            });
         if (tokens?.id_token !== undefined) {
             const jwt = jwtDecode(tokens.id_token) as Record<string, string>;
 
@@ -73,7 +103,7 @@ authEndpoints.get(
                 email: jwt.email,
                 firstName: jwt.given_name ?? jwt.name,
                 lastName: jwt.family_name,
-                googleId: jwt.sub,
+                keycloakId: jwt.sub,
                 pfpURL: jwt.picture,
             });
             if (sessionId !== undefined) {
@@ -98,7 +128,7 @@ authEndpoints.get(
             },
         });
     },
-    { query: t.Object({ code: t.String() }), detail: { hide: true } },
+    { query: t.Object({ code: t.String(), state: t.String() }), detail: { hide: true } },
 );
 export async function fetchUserDetails(sessionId?: string) {
     if (env.HARDCODE_SESSION_FOR_DEV_TESTING) sessionId = env.HARDCODE_SESSION_FOR_DEV_TESTING;
@@ -133,7 +163,7 @@ authEndpoints.get(
         response: t.Object({
             user: t.Nullable(
                 t.Object({
-                    googleId: t.String(),
+                    googleId: t.Nullable(t.String()),
                     id: t.Number(),
                     email: t.String(),
                     firstName: t.Nullable(t.String()),

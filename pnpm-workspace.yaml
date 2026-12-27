@@ -13,3 +13,11 @@ allowBuilds:
   esbuild: true
   protobufjs: true
   ssh2: true
+# supply-chain protections required by kennel's semgrep check
+blockExoticSubdeps: true
+minimumReleaseAge: 10080 # minutes, only install versions published at least a week ago
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  # older releases than the ones that introduced provenance, pulled in by babel and vite-plugin-pwa
+  - semver@6.3.1
+  - "@trickfilm400/rollup-plugin-off-main-thread@3.0.0-pre1"

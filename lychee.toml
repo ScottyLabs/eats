@@ -1,0 +1,7 @@
+# kennel's CI runs `lychee .`, which picks up this file
+exclude_path = [
+  # scraped pages of the CMU dining site, used as test fixtures
+  "apps/dining-api/tests/html",
+  # vite resolves these asset paths from apps/web/public
+  "apps/web/index.html",
+]
