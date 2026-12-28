@@ -10,6 +10,7 @@ export default defineProject({
     globals: true,
     maxConcurrency: 99,
     testTimeout: 60_000,
+    restoreMocks: true
   }
 
 })

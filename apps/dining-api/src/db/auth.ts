@@ -1,7 +1,7 @@
 import { notifySlack } from 'utils/slack';
 import { DBType } from './db';
 import { userSessionTable, userTable } from './schema';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { conflictUpdateSet } from './util';
 
 interface User {
@@ -44,39 +44,62 @@ export async function createUserSession(db: DBType, user: User) {
     )[0];
     return newSession?.sessionId;
 }
+
 /**
- * Finds the user by their Keycloak account, falling back to their email. Users from before the move to Keycloak
- * (who signed in with Google) have no Keycloak id yet, so their first Keycloak login links their account by email,
- * keeping their reviews. Keycloak only signs in CMU users through Entra, so the email is trustworthy.
- */
+ * Register or update a new account based on Keycloak login metadata. We have both legacy Google users (those who signed in through Google OIDC in the past) and Keycloak users (those who signed in through ScottyLabs' Keycloak).
+ * Google accounts are uniquely identified by their email, while keycloak accounts are uniquely identified by their keycloak id.
+ * 
+ * 
+ * Google accounts can only be upgraded to keycloak accounts. Keycloak accounts then never change keycloak ids just because a new keycloak accounts shares an email with an old one. This is to prevent a separate keycloak user with the same email from stealing an existing keycloak user's data.
+ * Furthermore, a keycloak account cannot relink themselves to another Google account.
+ * This is to prevent the following:
+ * - A@gmail.com and B@gmail.com are both google users. user logs in with A@gmail.com through keycloak, then changes their email to B@gmail.com, and logs in again. Technically, the correct thing to do would be to combine all data from the two accounts together, but that requires a good amount of maintenance overhead and dramatically increases code complexity for a case that probably will never happen. So instead we just overwrite the original keycloak account email with B@gmail.com and keep the original google account (also with B@gmail.com) intact.
+ * */
 async function createOrUpdateUser(db: DBType, user: User & { keycloakId: string; email: string }) {
+
     const profile = {
         email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        pictureUrl: user.pfpURL,
+        firstName: user.firstName ?? null, // map undefined to null so Drizzle actually sets them to NULL instead of just ignoring the field and keeping the stale value
+        lastName: user.lastName ?? null,
+        pictureUrl: user.pfpURL ?? null,
+        keycloakId: user.keycloakId,
+        createdAt: new Date(),
+        updatedAt: new Date(),
     };
-    const linkedUser = (await db.select().from(userTable).where(eq(userTable.keycloakId, user.keycloakId)))[0];
-    if (linkedUser !== undefined) {
+    return await db.transaction(async (tx) => {
+
+        const linkedUser = (await tx.select().from(userTable).where(eq(userTable.keycloakId, user.keycloakId)))[0];
+
+        if (linkedUser !== undefined) {
+            return (
+                await tx
+                    .update(userTable)
+                    .set(profile)
+                    .where(eq(userTable.id, linkedUser.id))
+                    .returning()
+            )[0];
+        }
+
+        const priorGoogleAccount = (await tx.update(userTable).set(profile).where(and(eq(userTable.email, user.email), isNull(userTable.keycloakId))).returning())[0];
+        if (priorGoogleAccount !== undefined) {
+            console.log("UPGRADED GOOGLE ACCOUNT [this log is required for tests btw]")
+            return priorGoogleAccount; // we've upgraded a google account to a keycloak one!
+        }
+
+        // add the full entry, without linking to anything
+        // a concurrent txn may have already created an account with the same keycloak id, in which case we just override the other fields
         return (
-            await db
-                .update(userTable)
-                .set({ ...profile, updatedAt: new Date() })
-                .where(eq(userTable.id, linkedUser.id))
+            await tx
+                .insert(userTable)
+                .values(profile)
+                .onConflictDoUpdate({
+                    target: [userTable.keycloakId],
+                    set: conflictUpdateSet(userTable, ['updatedAt', 'keycloakId', 'firstName', 'lastName', 'pictureUrl']),
+                })
                 .returning()
         )[0];
-    }
-    // the email is unique, so concurrent first logins also end up with a single user
-    return (
-        await db
-            .insert(userTable)
-            .values({ ...profile, keycloakId: user.keycloakId })
-            .onConflictDoUpdate({
-                target: userTable.email,
-                set: conflictUpdateSet(userTable, ['updatedAt', 'keycloakId', 'firstName', 'lastName', 'pictureUrl']),
-            })
-            .returning()
-    )[0];
+
+    })
 }
 export type DBUser = typeof userTable.$inferSelect;
 export async function fetchUserSession(db: DBType, sessionId: string): Promise<DBUser | null> {

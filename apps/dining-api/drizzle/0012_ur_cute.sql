@@ -1,3 +1,4 @@
+
 -- I had to manually write this file because Drizzle botched the migration :SOB:
 
 ALTER TYPE "public"."externalIdType" RENAME TO "externalSourceType";--> statement-breakpoint
@@ -38,3 +39,10 @@ ALTER TABLE "overwrites_table" ADD COLUMN "grubhub_available" boolean;--> statem
 ALTER TABLE "overwrites_table" ADD COLUMN "grubhub_meal_block_menu_deep_link" text;--> statement-breakpoint
 ALTER TABLE "overwrites_table" ADD COLUMN "grubhub_retail_menu_deep_link" text;--> statement-breakpoint
 ALTER TABLE "location_times" ADD COLUMN "source" "externalSourceType" DEFAULT 'STUDENT_AFFAIRS_WEBSITE' NOT NULL;--> statement-breakpoint
+
+-- 0012 (change to actual timestamps and add default and also id)
+
+ALTER TABLE "grubhub_refresh_token" ALTER COLUMN "refreshed_at" SET DATA TYPE timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "grubhub_refresh_token" ALTER COLUMN "refreshed_at" SET DEFAULT now();--> statement-breakpoint
+ALTER TABLE "grubhub_refresh_token" ALTER COLUMN "expires_at" SET DATA TYPE timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "grubhub_refresh_token" ADD COLUMN "id" integer PRIMARY KEY NOT NULL GENERATED ALWAYS AS IDENTITY (sequence name "grubhub_refresh_token_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1);

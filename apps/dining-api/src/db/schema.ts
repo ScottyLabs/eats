@@ -2,7 +2,7 @@
 // related: drizzle-kit has a bug where if you declare a composite pk but don't set the columns to NOT NULL, drizzle *thinks* that the columns are nullable even though they aren't. So just remember to add notNull() to those pk columns! (this advice is for composite pks, not single-column pks).
 // see https://stackoverflow.com/questions/26642835/composite-primary-key-enforces-not-null-constraints-on-involved-columns
 
-import { sql } from 'drizzle-orm';
+import { isNull, sql } from 'drizzle-orm';
 import {
     pgTable,
     text,
@@ -163,8 +163,8 @@ export const userTable = pgTable(
         /** only set for users who signed in with Google before the move to Keycloak */
         googleId: text('google_id'),
         keycloakId: text('keycloak_id').unique(),
-        /** always lowercase; legacy users are linked to their Keycloak account by it */
-        email: text('email').notNull().unique(),
+        /** always lowercase; legacy Google accounts are linked to their Keycloak account by email */
+        email: text('email').notNull(),
         firstName: text('first_name'),
         lastName: text('last_name'),
         pictureUrl: text('picture_url'),
@@ -177,7 +177,7 @@ export const userTable = pgTable(
             mode: 'date',
         }).defaultNow(),
     },
-    (table) => [index('google_id').on(table.googleId)],
+    (table) => [index('google_id').on(table.googleId), uniqueIndex('unique_emails_for_non_kc_users').on(table.email).where(isNull(table.keycloakId))],
 );
 export const userSessionTable = pgTable('sessions', {
     sessionId: text('id').notNull().primaryKey(),

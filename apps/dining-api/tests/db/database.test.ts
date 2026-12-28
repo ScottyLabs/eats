@@ -436,7 +436,8 @@ describe('general location insertion tests', () => {
             ],
         });
 
-        const success = await addTimeOverride(db, id, '1/1/25', 'moo');
+        let success = await addTimeOverride(db, id, '1/1/25', 'moo');
+        success = await addTimeOverride(db, id, '1/1/25', 'moo'); // duplicate
         expect(success).toBe(true);
         expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toEqual([
             {

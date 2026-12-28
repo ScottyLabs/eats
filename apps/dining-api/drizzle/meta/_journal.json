@@ -85,6 +85,20 @@
       "when": 1797820521898,
       "tag": "0011_keycloak_users",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798392911737,
+      "tag": "0012_ur_cute",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798480705856,
+      "tag": "0013_nebulous_sister_grimm",
+      "breakpoints": true
     }
   ]
 }

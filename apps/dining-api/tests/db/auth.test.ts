@@ -135,6 +135,45 @@ describe('linking users from before keycloak', () => {
         });
         expect(await db.select().from(userTable)).toHaveLength(1);
     });
+    dbTest.concurrent('the first keycloak login links the google user with the same email, further keycloak logins are keyed by kc_id instead of email', async ({ ctx: { db } }) => {
+        const [legacyUser] = await db
+            .insert(userTable)
+            .values({ googleId: '123456789012345678901', email: 'e@andrew.cmu.edu', firstName: 'Old' })
+            .returning();
+
+        const sessionId = await createUserSession(db, {
+            keycloakId: 'kc-1',
+            email: 'E@Andrew.CMU.edu',
+            firstName: 'New',
+            lastName: 'Name',
+            pfpURL: undefined,
+        });
+
+        expect(await fetchUserSession(db, sessionId!)).toMatchObject({
+            id: legacyUser!.id,
+            googleId: '123456789012345678901',
+            keycloakId: 'kc-1',
+            email: 'e@andrew.cmu.edu',
+            firstName: 'New',
+            lastName: 'Name',
+        });
+        const sessionId2 = await createUserSession(db, {
+            keycloakId: 'kc-1',
+            email: 'different@cmu.edu',
+            firstName: 'New',
+            lastName: 'Name',
+            pfpURL: undefined,
+        });
+        expect(await fetchUserSession(db, sessionId2!)).toMatchObject({
+            id: legacyUser!.id,
+            googleId: '123456789012345678901',
+            keycloakId: 'kc-1',
+            email: 'different@cmu.edu',
+            firstName: 'New',
+            lastName: 'Name',
+        });
+        expect(await db.select().from(userTable)).toHaveLength(1);
+    });
     dbTest.concurrent('returning users are found by their keycloak id', async ({ ctx: { db } }) => {
         const login = (email: string) =>
             createUserSession(db, {
@@ -150,9 +189,10 @@ describe('linking users from before keycloak', () => {
         expect(renamedUser).toMatchObject({ id: firstUser!.id, email: 'e@cmu.edu' });
         expect(await db.select().from(userTable)).toHaveLength(1);
     });
-    dbTest.concurrent('concurrent first logins create a single user', async ({ ctx: { db } }) => {
+    dbTest.concurrent('concurrent first logins create a single user', { repeats: 10 }, async ({ ctx: { db } }) => {
+
         const sessionIds = await Promise.all(
-            [1, 2, 3].map(() =>
+            Array(50).fill(undefined).map(() =>
                 createUserSession(db, {
                     keycloakId: 'kc-1',
                     email: 'e@andrew.cmu.edu',
@@ -167,4 +207,131 @@ describe('linking users from before keycloak', () => {
         expect(new Set(users.map((user) => user!.id)).size).toBe(1);
         expect(await db.select().from(userTable)).toHaveLength(1);
     });
+    dbTest('concurrent google account upgrades only upgrades account once', { repeats: 10 }, async ({ ctx: { db } }) => {
+        const [legacyUser1] = await db
+            .insert(userTable)
+            .values({ googleId: '123456789012345678901', email: '1@andrew.cmu.edu', firstName: 'Old', lastName: "mmk" })
+            .returning();
+        const consoleSpy = vi.spyOn(console, 'log')
+        const sessionIds = await Promise.all(
+            Array(50).fill(undefined).map(() =>
+                createUserSession(db, {
+                    keycloakId: 'kc-1',
+                    email: '1@andrew.cmu.edu',
+                    firstName: undefined,
+                    lastName: "rawr",
+                    pfpURL: "pfp",
+                }),
+            ),
+        );
+
+
+        expect(consoleSpy.mock.calls.reduce<number>((val, [msg]) => val + (msg === "UPGRADED GOOGLE ACCOUNT [this log is required for tests btw]" ? 1 : 0), 0)).toBe(1)
+        const users = await Promise.all(sessionIds.map((sessionId) => fetchUserSession(db, sessionId!)));
+        users.forEach(user => expect(user).toMatchObject({
+            id: legacyUser1!.id,
+            keycloakId: 'kc-1',
+            email: '1@andrew.cmu.edu',
+            firstName: null,
+            lastName: "rawr",
+            pictureUrl: "pfp",
+        }))
+        expect(await db.select().from(userTable)).toHaveLength(1);
+
+    });
+
+    // multiple emails per kc
+    dbTest.concurrent('kc user changes email, but that email previously was a google account (we don\'t link the second one)', async ({ ctx: { db } }) => {
+        const [legacyUser1] = await db
+            .insert(userTable)
+            .values({ googleId: '123456789012345678901', email: '1@andrew.cmu.edu', firstName: 'Old' })
+            .returning();
+        const [_] = await db
+            .insert(userTable)
+            .values({ googleId: '123456789012345678902', email: '2@andrew.cmu.edu', firstName: 'Old' })
+            .returning(); // legacy user 2, we cannot upgrade this one because kc-1 is already tied to 1@andrew.cmu.edu
+
+        const sessionId1 = await createUserSession(db, {
+            keycloakId: 'kc-1',
+            email: '1@Andrew.CMU.edu',
+            firstName: 'New',
+            lastName: 'Name',
+            pfpURL: undefined,
+        });
+
+        expect(await fetchUserSession(db, sessionId1!)).toMatchObject({
+            id: legacyUser1!.id,
+            googleId: '123456789012345678901',
+            keycloakId: 'kc-1',
+            email: '1@andrew.cmu.edu',
+            firstName: 'New',
+            lastName: 'Name',
+        });
+        const sessionId2 = await createUserSession(db, {
+            keycloakId: 'kc-1',
+            email: '2@Andrew.CMU.edu', // oh noes
+            firstName: 'New',
+            lastName: 'Name',
+            pfpURL: undefined,
+        });
+
+        expect(await fetchUserSession(db, sessionId2!)).toMatchObject({
+            id: legacyUser1!.id,
+            googleId: '123456789012345678901',
+            keycloakId: 'kc-1',
+            email: '2@andrew.cmu.edu',
+            firstName: 'New',
+            lastName: 'Name',
+        });
+    })
+    dbTest.concurrent('multiple kc_ids per email (the second login should not override the first account)', async ({ ctx: { db } }) => {
+
+        // new keycloak account *should not* steal the prior account's data.
+        const [legacyUser1] = await db
+            .insert(userTable)
+            .values({ googleId: '123456789012345678901', email: '1@andrew.cmu.edu', firstName: 'Old' })
+            .returning();
+
+        const sessionId1 = await createUserSession(db, {
+            keycloakId: 'kc-1',
+            email: '1@Andrew.CMU.edu',
+            firstName: 'New',
+            lastName: 'Name',
+            pfpURL: undefined,
+        });
+
+        expect(await fetchUserSession(db, sessionId1!)).toMatchObject({
+            id: legacyUser1!.id,
+            googleId: '123456789012345678901',
+            keycloakId: 'kc-1',
+            email: '1@andrew.cmu.edu',
+            firstName: 'New',
+            lastName: 'Name',
+        });
+        const sessionId2 = await createUserSession(db, {
+            keycloakId: 'kc-2',
+            email: '1@Andrew.CMU.edu', // different keycloak id, same email
+            firstName: 'someone',
+            lastName: 'else',
+            pfpURL: undefined,
+        });
+
+        expect(await fetchUserSession(db, sessionId1!)).toMatchObject({
+            id: legacyUser1!.id,
+            googleId: '123456789012345678901',
+            keycloakId: 'kc-1',
+            email: '1@andrew.cmu.edu',
+            firstName: 'New',
+            lastName: 'Name',
+        });
+        expect(await fetchUserSession(db, sessionId2!)).toMatchObject({
+            googleId: null, // no prior linkage here
+            keycloakId: 'kc-2',
+            email: '1@andrew.cmu.edu',
+            firstName: 'someone',
+            lastName: 'else',
+        });
+        expect(await db.select().from(userTable)).toHaveLength(2);
+
+    })
 });

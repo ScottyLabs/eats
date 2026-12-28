@@ -1,6 +1,6 @@
 {
-  "id": "c76bc9ae-a67d-4d15-9686-322d876e940b",
-  "prevId": "4ebdfe67-90e5-4882-82ce-1d07ced574dc",
+  "id": "3071d69d-77e8-4b34-b9e6-b4f0d26d2dbf",
+  "prevId": "c19b8155-bd51-4a8c-b34b-9ead03c78ad8",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -67,7 +67,7 @@
           "type": "externalSourceType",
           "typeSchema": "public",
           "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "default": "'STUDENT_AFFAIRS_WEBSITE'"
         }
       },
@@ -1064,7 +1064,13 @@
           "name": "google_id",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
+        },
+        "keycloak_id": {
+          "name": "keycloak_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "email": {
           "name": "email",
@@ -1124,7 +1130,22 @@
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "users_keycloak_id_unique": {
+          "name": "users_keycloak_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "keycloak_id"
+          ]
+        },
+        "users_email_unique": {
+          "name": "users_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

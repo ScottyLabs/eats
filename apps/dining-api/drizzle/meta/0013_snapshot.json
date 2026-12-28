@@ -1,6 +1,6 @@
 {
-  "id": "5ad8b1f9-8fd6-47c6-a1c4-acce109bab3c",
-  "prevId": "c76bc9ae-a67d-4d15-9686-322d876e940b",
+  "id": "55d83a69-f4a8-489f-b86b-4b3c417aed38",
+  "prevId": "3071d69d-77e8-4b34-b9e6-b4f0d26d2dbf",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1064,7 +1064,13 @@
           "name": "google_id",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
+        },
+        "keycloak_id": {
+          "name": "keycloak_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "email": {
           "name": "email",
@@ -1120,11 +1126,35 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "unique_emails_for_non_kc_users": {
+          "name": "unique_emails_for_non_kc_users",
+          "columns": [
+            {
+              "expression": "email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"users\".\"keycloak_id\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "users_keycloak_id_unique": {
+          "name": "users_keycloak_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "keycloak_id"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

@@ -1,11 +1,12 @@
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import type { TestProject } from "vitest/node"
 
-
 export default async function setup(project: TestProject) {
 
   const templateDatabaseName = "test_template";
-  const container = await new PostgreSqlContainer('postgres:17.5')
+  console.log("creating postgres container...");
+
+  const container = await new PostgreSqlContainer('postgres:19')
     .withDatabase(templateDatabaseName)
     .withCopyDirectoriesToContainer([
       {
@@ -14,6 +15,7 @@ export default async function setup(project: TestProject) {
       },
     ])
     .start();
+  console.log("postgres container created!");
   const adminUrl = new URL(container.getConnectionUri());
   adminUrl.pathname = '/postgres'
   project.provide('postgres', {
