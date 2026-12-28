@@ -75,7 +75,7 @@ async function getAllMetadata(restaurant: z.infer<typeof GrubhubEntityZod>, toke
 }
 
 function getDeepLinks(restaurant: z.infer<typeof GrubhubEntityZod>) {
-  const GRUBHUB_URL_PREFIX = "grubhubapp://";
+  const GRUBHUB_URL_PREFIX = "grubhubapp://restaurant/";
 
   let mealBlockMerchantPath: string | undefined;
   let retailMerchantPath: string | undefined;

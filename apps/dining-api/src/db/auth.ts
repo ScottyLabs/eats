@@ -54,6 +54,7 @@ export async function createUserSession(db: DBType, user: User) {
  * Furthermore, a keycloak account cannot relink themselves to another Google account.
  * This is to prevent the following:
  * - A@gmail.com and B@gmail.com are both google users. user logs in with A@gmail.com through keycloak, then changes their email to B@gmail.com, and logs in again. Technically, the correct thing to do would be to combine all data from the two accounts together, but that requires a good amount of maintenance overhead and dramatically increases code complexity for a case that probably will never happen. So instead we just overwrite the original keycloak account email with B@gmail.com and keep the original google account (also with B@gmail.com) intact.
+ * Please see the last few tests in `auth.test.ts` for more details
  * */
 async function createOrUpdateUser(db: DBType, user: User & { keycloakId: string; email: string }) {
 
