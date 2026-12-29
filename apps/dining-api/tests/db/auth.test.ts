@@ -1,6 +1,7 @@
 import { createUserSession, fetchUserSession } from 'db/auth';
 import { userTable } from 'db/schema';
 import { dbTest } from './dbstub';
+import { isNull } from 'drizzle-orm';
 
 describe('auth tests', () => {
     dbTest.concurrent('test invalid emails', async ({ ctx: { db } }) => {
@@ -83,6 +84,9 @@ describe('auth tests', () => {
         expect(user).toMatchObject({
             keycloakId: '1',
             email: 'e@andrew.cmu.edu',
+            firstName: null,
+            lastName: null,
+            pictureUrl: null
         });
     });
     dbTest.concurrent('updating user', async ({ ctx: { db } }) => {
@@ -106,6 +110,29 @@ describe('auth tests', () => {
             keycloakId: '1',
             email: 'e@andrew.cmu.edu',
             firstName: 'Defined',
+        });
+    });
+    dbTest.concurrent('updating user (adding null fields)', async ({ ctx: { db } }) => {
+        const sessionId1 = await createUserSession(db, {
+            keycloakId: '1',
+            email: 'e@andrew.cmu.edu',
+            firstName: 'defined',
+            lastName: undefined,
+            pfpURL: undefined,
+        });
+        const sessionId2 = await createUserSession(db, {
+            keycloakId: '1',
+            email: 'e@andrew.cmu.edu',
+            firstName: undefined, // loses first name
+            lastName: undefined,
+            pfpURL: undefined,
+        });
+
+        const user = await fetchUserSession(db, sessionId1!);
+        expect(user).toMatchObject({
+            keycloakId: '1',
+            email: 'e@andrew.cmu.edu',
+            firstName: null,
         });
     });
 });
@@ -283,6 +310,33 @@ describe('linking users from before keycloak', () => {
             firstName: 'New',
             lastName: 'Name',
         });
+    })
+
+    // race is actually incredibly difficult to replicate in the code, unless you intentionally wait 1s before doing any upgrade, lol
+    dbTest.concurrent('race same keycloak user upgrading multiple google accounts', { repeats: 1 }, async ({ ctx: { db } }) => {
+        const [legacyUser1] = await db
+            .insert(userTable)
+            .values({ googleId: '123456789012345678901', email: '1@andrew.cmu.edu', firstName: 'Old' })
+            .returning();
+        const [_] = await db
+            .insert(userTable)
+            .values({ googleId: '123456789012345678902', email: '2@andrew.cmu.edu', firstName: 'Old' })
+            .returning(); // legacy user 2, we cannot upgrade this one because kc-1 is already tied to 1@andrew.cmu.edu
+
+        const sessionIds = await Promise.all([createUserSession(db, {
+            keycloakId: 'kc-1',
+            email: '1@Andrew.CMU.edu',
+            firstName: 'New',
+            lastName: 'Name',
+            pfpURL: undefined,
+        }), createUserSession(db, {
+            keycloakId: 'kc-1',
+            email: '2@Andrew.CMU.edu', // oh noes
+            firstName: 'New',
+            lastName: 'Name',
+            pfpURL: undefined,
+        })]);
+        expect(await db.select().from(userTable).where(isNull(userTable.keycloakId))).toHaveLength(1); // 1 of the accounts should not have been upgraded
     })
     dbTest.concurrent('multiple kc_ids per email (the second login should not override the first account)', async ({ ctx: { db } }) => {
 
