@@ -234,6 +234,8 @@ describe('linking users from before keycloak', () => {
         expect(new Set(users.map((user) => user!.id)).size).toBe(1);
         expect(await db.select().from(userTable)).toHaveLength(1);
     });
+
+    // test itself does not have .concurrent because of the console.log mocking (set it to concurrent and the test fails, lol)
     dbTest('concurrent google account upgrades only upgrades account once', { repeats: 10 }, async ({ ctx: { db } }) => {
         const [legacyUser1] = await db
             .insert(userTable)

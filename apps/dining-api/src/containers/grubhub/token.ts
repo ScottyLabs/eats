@@ -38,7 +38,7 @@ export async function getAccessTokenAndUpdateRefreshToken(db: DBType) {
     },
     signal: newTimeoutSignal(10)
 
-  }), (err) => notifySlack("failed to refresh grubhub token! err: " + err), 5, 10 * 1000)
+  }), (err) => notifySlack("failed to refresh grubhub token! err: " + err), 5)
   const { session_handle: newRefreshData } = APITokenRefreshZod.parse(await grubhubResponse.data);
   if (newRefreshData.refresh_token !== refreshToken.tokenValue && newRefreshData.refresh_token_expire_time > refreshToken.expiresAt.valueOf()) {
     console.log(`FOUND NEW GRUBHUB REFRESH TOKEN! Expires at ${new Date(newRefreshData.refresh_token_expire_time)}. inserting into db`);

@@ -34,7 +34,7 @@ export async function getAllGrubhubRestaurants(accessToken: string) {
       'Authorization': `Bearer ${accessToken}`,
       'Content-Type': 'application/json',
     },
-  }), (err) => notifySlack(`Failed to fetch Grubhub locations with err ${JSON.stringify(err)}`), 5, 10 * 1000)
+  }), (err) => notifySlack(`Failed to fetch Grubhub locations with err ${JSON.stringify(err)}`), 5)
 
   const parsedData = GrubhubRestaurantDataZod.parse(response.data);
 
@@ -61,7 +61,7 @@ async function getAllMetadata(restaurant: z.infer<typeof GrubhubEntityZod>, toke
   console.log("[grubhub] gathering all data of restaurant", restaurant.entity.name)
   const deepLinks = getDeepLinks(restaurant);
   const subRestaurantIds = getSubRestaurantIds(restaurant);
-  // we don't actually use the time_ranges provided by /topics-gateway, since they've heuristically 
+  // we don't actually use the time_ranges provided by /topics-gateway, since they've empirically 
   // never actually matched the actual restaurant opening hours, and the grubhub app doesn't even display them.
   const hours = await getRestaurantHoursMultiple(subRestaurantIds, token);
   return {

@@ -46,18 +46,25 @@ export class GrubhubSource implements DataSource {
   async reload() {
     const accessToken = await getAccessTokenAndUpdateRefreshToken(this.db);
     const restaurantData = await getAllGrubhubRestaurants(accessToken);
+    await this.persistDataToDB(restaurantData);
 
+    console.log("[grubhub] successfully refreshed grubhub data!")
+  }
+
+  async persistDataToDB(restaurantData: GrubhubRestaurantData[]) {
     const grubhubIds = restaurantData.map(r => r.mainId);
+    // these internal ids already exist in the db. we aren't creating anything new here, just figuring out which grubhub locations map to which internal locations
     const grubhubIdToInternalId = await this.getGrubhubIdToInternalIdMap(grubhubIds);
     await this.updateDBWithMissingIdMappings(grubhubIdToInternalId);
+
     for (const restaurant of restaurantData) {
       const internalId = grubhubIdToInternalId[restaurant.mainId];
       if (!internalId) continue;
       await this.updateDBGrubhubInfo(restaurant, internalId);
     }
+
     const internalIds = Object.values(grubhubIdToInternalId).filter(id => id !== null)
     await this.updateNoLongerAvailableGrubhubLocations(internalIds)
-    console.log("[grubhub] successfully refreshed grubhub data!")
   }
   /** 
    * We return a map of grubhubId -> internalId, which we can then use to populate the actual data

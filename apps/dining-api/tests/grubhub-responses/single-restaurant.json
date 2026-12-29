@@ -1,0 +1,310 @@
+{
+  "restaurant_availability": {
+    "is_active": true,
+    "restaurant_id": "-6012140",
+    "additional_media_images": {
+      "LOGO_HOME_PAGE": {
+        "base_url": "https://media-cdn.grubhub.com/image/upload/",
+        "type": "CLOUDINARY",
+        "public_id": "tapingo-shops-assets/media/images/480/f4a/18d375eb9525abf2c8bf434281e78ac42a",
+        "format": "jpg",
+        "tag": "search",
+        "scale_mode": "FILL"
+      },
+      "NARROW_HOME_PAGE": {
+        "base_url": "https://media-cdn.grubhub.com/image/upload/",
+        "type": "CLOUDINARY",
+        "public_id": "tapingo-shops-assets/media/images/d28/9d8/ae3738cadefb163e74150af775cfe29597",
+        "format": "jpg",
+        "tag": "search",
+        "scale_mode": "FILL"
+      },
+      "HEADER_BACKGROUND": {
+        "base_url": "https://media-cdn.grubhub.com/image/upload/",
+        "type": "CLOUDINARY",
+        "public_id": "tapingo-shops-assets/media/images/d28/9d8/ae3738cadefb163e74150af775cfe29597",
+        "format": "jpg",
+        "tag": "search",
+        "scale_mode": "FILL"
+      },
+      "SEARCH_HOME_PAGE": {
+        "base_url": "https://media-cdn.grubhub.com/image/upload/",
+        "type": "CLOUDINARY",
+        "public_id": "tapingo-shops-assets/media/images/d28/9d8/ae3738cadefb163e74150af775cfe29597",
+        "format": "jpg",
+        "tag": "search",
+        "scale_mode": "FILL"
+      },
+      "CAMPUS_LOGO": {
+        "base_url": "https://media-cdn.grubhub.com/image/upload/",
+        "type": "CLOUDINARY",
+        "public_id": "tapingo-shops-assets/media/images/f9c/d74/c114e0d928eaf879505ae932594f64cf42",
+        "format": "jpg",
+        "tag": "logo",
+        "scale_mode": "FILL"
+      }
+    },
+    "package_state_type_id": 2,
+    "open": false,
+    "open_pickup": false,
+    "open_delivery": false,
+    "available_for_delivery": false,
+    "available_for_pickup": true,
+    "delivery_offered_to_diner_location": false,
+    "restaurant_name": "Tahini",
+    "address": {
+      "street_address": "5125 Margaret Morrison St.",
+      "country": "United States of America",
+      "postal_code": "15213",
+      "zip": "15213",
+      "time_zone_id": "US/Eastern",
+      "locality": "Pittsburgh",
+      "region": "Pennsylvania"
+    },
+    "decimal_distance_in_miles": 0,
+    "logo": "https://s3.amazonaws.com/tapingo.com/static/media/images/480/f4a/18d375eb9525abf2c8bf434281e78ac42a.JPEG",
+    "media_image": {
+      "base_url": "https://media-cdn.grubhub.com/image/upload/",
+      "type": "CLOUDINARY",
+      "public_id": "tapingo-shops-assets/media/images/480/f4a/18d375eb9525abf2c8bf434281e78ac42a",
+      "format": "jpg",
+      "tag": "logo",
+      "scale_mode": "FILL"
+    },
+    "delivery_estimate": null,
+    "pickup_estimate": 5,
+    "order_minimum": {
+      "currency": "USD",
+      "price": 0,
+      "amount": 0
+    },
+    "delivery_fee_estimate": {
+      "currency": "USD",
+      "price": 0,
+      "amount": 0
+    },
+    "delivery_cutoff": 100,
+    "pickup_cutoff": 100,
+    "available_hours": [
+      {
+        "day_of_week": 1,
+        "time_ranges": [
+          "16:00-20:45"
+        ]
+      }
+    ],
+    "available_hours_pickup": [
+      {
+        "day_of_week": 1,
+        "time_ranges": [
+          "16:00-20:45"
+        ]
+      }
+    ],
+    "holiday_hours_description": [
+      {
+        "day_of_week": 1,
+        "description": "Holiday Break"
+      },
+      {
+        "day_of_week": 2,
+        "description": "Holiday Break"
+      },
+      {
+        "day_of_week": 3,
+        "description": "Holiday Break"
+      },
+      {
+        "day_of_week": 4,
+        "description": "Holiday Break"
+      },
+      {
+        "day_of_week": 5,
+        "description": "Holiday Break"
+      },
+      {
+        "day_of_week": 6,
+        "description": "Holiday Break"
+      },
+      {
+        "day_of_week": 7,
+        "description": "Holiday Break"
+      }
+    ],
+    "cutoff_for_delivery": false,
+    "cutoff_for_pickup": false,
+    "delivery_fee": {
+      "currency": "USD",
+      "price": 0,
+      "amount": 0
+    },
+    "delivery_fee_without_discounts": {
+      "currency": "USD",
+      "price": 0,
+      "amount": 0
+    },
+    "delivery_fee_as_percentage": 0,
+    "delivery_fee_taxable": true,
+    "sales_tax": 0,
+    "delivery": false,
+    "pickup": true,
+    "pickup_time_estimate": 5,
+    "pickup_estimate_info": {
+      "queue_size": 0
+    },
+    "time_zone_id": "US/Eastern",
+    "time_zone_offset": -14400000,
+    "min_delivery_fee": {
+      "currency": "USD",
+      "price": 0,
+      "amount": 0
+    },
+    "white_in": false,
+    "blacked_out": false,
+    "credit_card_accepted": true,
+    "cash_accepted": false,
+    "is_under_maintenance": false,
+    "high_eta_warning_flag": false
+  },
+  "restaurant": {
+    "additional_media_images": {
+      "LOGO_HOME_PAGE": {
+        "base_url": "https://media-cdn.grubhub.com/image/upload/",
+        "type": "CLOUDINARY",
+        "public_id": "tapingo-shops-assets/media/images/480/f4a/18d375eb9525abf2c8bf434281e78ac42a",
+        "format": "jpg",
+        "tag": "search",
+        "scale_mode": "FILL"
+      },
+      "NARROW_HOME_PAGE": {
+        "base_url": "https://media-cdn.grubhub.com/image/upload/",
+        "type": "CLOUDINARY",
+        "public_id": "tapingo-shops-assets/media/images/d28/9d8/ae3738cadefb163e74150af775cfe29597",
+        "format": "jpg",
+        "tag": "search",
+        "scale_mode": "FILL"
+      },
+      "HEADER_BACKGROUND": {
+        "base_url": "https://media-cdn.grubhub.com/image/upload/",
+        "type": "CLOUDINARY",
+        "public_id": "tapingo-shops-assets/media/images/d28/9d8/ae3738cadefb163e74150af775cfe29597",
+        "format": "jpg",
+        "tag": "search",
+        "scale_mode": "FILL"
+      },
+      "SEARCH_HOME_PAGE": {
+        "base_url": "https://media-cdn.grubhub.com/image/upload/",
+        "type": "CLOUDINARY",
+        "public_id": "tapingo-shops-assets/media/images/d28/9d8/ae3738cadefb163e74150af775cfe29597",
+        "format": "jpg",
+        "tag": "search",
+        "scale_mode": "FILL"
+      },
+      "CAMPUS_LOGO": {
+        "base_url": "https://media-cdn.grubhub.com/image/upload/",
+        "type": "CLOUDINARY",
+        "public_id": "tapingo-shops-assets/media/images/f9c/d74/c114e0d928eaf879505ae932594f64cf42",
+        "format": "jpg",
+        "tag": "logo",
+        "scale_mode": "FILL"
+      }
+    },
+    "is_tapingo_restaurant": true,
+    "order_requires_checkin": false,
+    "order_requires_qr_checkin": false,
+    "AYCE_shop": false,
+    "is_jwo_shop": false,
+    "fls_shop_vendor": null,
+    "fls_config": null,
+    "id": "-6012140",
+    "name": "Tahini",
+    "address": {
+      "street_address": "5125 Margaret Morrison St.",
+      "country": "United States of America",
+      "postal_code": "15213",
+      "zip": "15213",
+      "time_zone_id": "US/Eastern",
+      "locality": "Pittsburgh",
+      "region": "Pennsylvania"
+    },
+    "cross_street_required": false,
+    "pickup_offered": true,
+    "latitude": "40.4425357",
+    "longitude": "-79.94013129999999",
+    "minimum_tip_percent": 10,
+    "default_tip_percent": 0,
+    "minimum_tip": {
+      "currency": "USD",
+      "price": 0,
+      "amount": 0
+    },
+    "logo": "https://s3.amazonaws.com/tapingo.com/static/media/images/480/f4a/18d375eb9525abf2c8bf434281e78ac42a.JPEG",
+    "media_image": {
+      "base_url": "https://media-cdn.grubhub.com/image/upload/",
+      "type": "CLOUDINARY",
+      "public_id": "tapingo-shops-assets/media/images/480/f4a/18d375eb9525abf2c8bf434281e78ac42a",
+      "format": "jpg",
+      "tag": "logo",
+      "scale_mode": "FILL"
+    },
+    "ratings": {
+      "actual_rating_value": 4,
+      "rating_value": "4",
+      "rating_bayesian_half_point": 4,
+      "too_few": false,
+      "rating_count": 500,
+      "rating_bayesian10_point": 4
+    },
+    "excluded_menu_item_count": 0,
+    "cash_tip_allowed": false,
+    "pickup_tips_disabled": true,
+    "delivery_tips_disabled": false,
+    "is_too_few": false,
+    "too_few": false,
+    "is_coming_soon": false,
+    "is_under_maintenance": false,
+    "is_delivery_under_maintenance": false,
+    "is_pickup_under_maintenance": false,
+    "short_description": "Tartan's Pavillion",
+    "package_state_type_id": 2,
+    "online_ordering_available": true,
+    "managed_delivery": false,
+    "nutrition_options": [],
+    "is_new": false,
+    "disclaimer_information": null,
+    "order_type_settings": {
+      "service_fee": {
+        "name": "Service fee",
+        "description": "Service fee"
+      }
+    },
+    "cuisines": [
+      "Sandwiches",
+      "Loaded Fry Bowls",
+      "Wraps/Bowls",
+      "Rice Bowls",
+      "Salad Bowls"
+    ],
+    "campus_location": null,
+    "phone_number_for_delivery": "4122689410",
+    "is_locker_shop": false,
+    "available_delivery_providers": [],
+    "restaurant_tags": [],
+    "campus_restaurant_features": {
+      "live_queue": true,
+      "cancel_order": true,
+      "reusable_containers": false,
+      "checkin": false,
+      "lockers": false,
+      "ayce": false
+    },
+    "show_campus_ads": false,
+    "merchant_url_path": "tahini-5125-margaret-morrison-st-pittsburgh",
+    "available_offers": [],
+    "available_progress_campaigns": [],
+    "available_offers_metadata": {
+      "program_title": "Tahini Rewards",
+      "entitlements_to_apply": []
+    }
+  }
+}

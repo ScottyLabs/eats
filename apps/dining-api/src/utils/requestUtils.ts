@@ -17,7 +17,7 @@ export async function getHTMLResponseFromDiningSite(url: URL) {
     const response = await retry(
         async () => await axios.get(url.toString(), { signal: newTimeoutSignal(10) }),
         (err) => notifySlack(`Error scraping ${url}\n${err.stack}`),
-        5, env.AXIOS_RETRY_INTERVAL_MS);
+        5);
 
     if (!env.IN_TEST_MODE)
         console.log({
@@ -57,8 +57,9 @@ export function newTimeoutSignal(timeoutSeconds: number) {
 }
 
 /** retries as many times as needed, throws the last error if the retry attempt limit has been exhausted */
-export async function retry<T>(func: () => Promise<T>, onFailure: (err: any) => any, retries: number, waitMs: number) {
+export async function retry<T>(func: () => Promise<T>, onFailure: (err: any) => any, retries: number) {
     while (retries--) {
+
         try {
             return await func();
         } catch (err) {
@@ -66,7 +67,7 @@ export async function retry<T>(func: () => Promise<T>, onFailure: (err: any) => 
             if (retries === 0) {
                 throw err;
             }
-            await wait(waitMs)
+            await wait(env.AXIOS_RETRY_INTERVAL_MS)
         }
     }
     throw new Error("unreachable")

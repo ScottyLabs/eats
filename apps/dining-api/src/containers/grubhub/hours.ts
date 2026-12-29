@@ -1,4 +1,5 @@
 import axios from "axios";
+import fs from "fs";
 import { DateTime } from "luxon";
 import { GrubhubSingleRestaurantZod } from "scrapers/grubhubSchemas";
 import { IFullTimeRange, IDate } from "types";
@@ -28,6 +29,10 @@ export async function getRestaurantHoursMultiple(restaurantIds: string[], token:
   }
 }
 async function getRestaurantHours(restaurantId: string, token: string) {
+  // there *is* an alternative endpoint that can take in multiple ids at once. you can trigger it on the mobile app by opening the map view and clicking around, or something.
+  // Link: https://api-gtm.grubhub.com/tapingo/restaurants/availability_summaries?ids=-15379708&ids=-19381681&ids=-5954818
+  // it only shows the data under some set of conditions (specific type of logged in account, user agent, etc.) that I haven't fully figured out, so I'm going with the more reliable restaurants/v4 endpoint.
+  // as far as I know, the above link returns the same time ranges as the endpoint that I'm currently using
 
   const response = await retry(() => axios.get(`https://api-gtm.grubhub.com/tapingo/restaurants/v4/${restaurantId}`, {
     headers: {
@@ -36,7 +41,7 @@ async function getRestaurantHours(restaurantId: string, token: string) {
       'Accept-Encoding': 'gzip'
     },
     signal: newTimeoutSignal(10)
-  }), (err) => notifySlack(`Failed to get specific grubhub restaurant hours! ${restaurantId} ${err}`), 5, 10 * 1000)
+  }), (err) => notifySlack(`Failed to get specific grubhub restaurant hours! ${restaurantId} ${err}`), 5)
 
   const { restaurant_availability: hours } = GrubhubSingleRestaurantZod.parse(response.data);
   if (JSON.stringify(hours.available_hours) !== JSON.stringify(hours.available_hours_pickup)) {
@@ -48,7 +53,10 @@ async function getRestaurantHours(restaurantId: string, token: string) {
   const now = getServerDateMaybe(response).startOf("day");
 
   const fullTimeRanges = hours.available_hours_pickup.flatMap(range => {
-    return hoursToFullTimeRanges(range.time_ranges, now);
+    const actualDay = now.plus({ days: (range.day_of_week - now.weekday + 7) % 7 }) // both are 1-indexed (1 being Monday)
+
+    // our time range is anchored to `now`, even though it really represents the hours for `actualDay`
+    return hoursToFullTimeRanges(range.time_ranges, now).map(range => ({ ...range, year: actualDay.year, month: actualDay.month, day: actualDay.day }));
   });
 
 
@@ -75,14 +83,14 @@ async function getRestaurantHours(restaurantId: string, token: string) {
  * 
  * 
  * @param timeRangesUTC 
- * @param date all 1-indexed
+ * @param anchorDate all 1-indexed values
  * @returns 
  */
 export function hoursToFullTimeRanges(
   timeRangesUTC: { start: { hour: number; minute: number; }; end: { hour: number; minute: number; } }[],
-  date: IDate): IFullTimeRange[] {
+  anchorDate: IDate): IFullTimeRange[] {
 
-  const startOfDay = DateTime.fromObject({ year: date.year, month: date.month, day: date.day }, { zone: PITTSBURGH_TZ });
+  const startOfDay = DateTime.fromObject({ year: anchorDate.year, month: anchorDate.month, day: anchorDate.day }, { zone: PITTSBURGH_TZ });
   const startOfDayInUTC = startOfDay.toUTC();
 
   return timeRangesUTC.map<IFullTimeRange>((range) => {
@@ -104,7 +112,7 @@ export function hoursToFullTimeRanges(
     }
 
     return {
-      year: date.year, month: date.month, day: date.day,
+      year: anchorDate.year, month: anchorDate.month, day: anchorDate.day,
       startMinutesFromMidnight: startDateTime.hour * 60 + startDateTime.minute,
       endMinutesFromMidnight: endDateTime.hour * 60 + endDateTime.minute,
     }

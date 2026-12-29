@@ -3,7 +3,6 @@ import { DBType } from './db';
 import { userSessionTable, userTable } from './schema';
 import { and, eq, isNull } from 'drizzle-orm';
 import { conflictUpdateSet } from './util';
-import { wait } from 'utils/generic';
 
 interface User {
     firstName: string | undefined;

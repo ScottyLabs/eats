@@ -1,0 +1,3 @@
+// also test the db insertion part. inserting on no link, inferred link, present link
+// test the hours can be fetched back fine, altho we would need actual fetching code...
+// test that all data can be fetched back fine, LMAO. well we need to actually update the API then.

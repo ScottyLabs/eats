@@ -1,0 +1,84 @@
+{
+  "restaurant_availability": {
+    "is_active": true,
+    "cross_street_required": false,
+    "pickup_offered": true,
+    "latitude": "40.4425357",
+    "longitude": "-79.94013129999999",
+    "minimum_tip_percent": 10,
+    "default_tip_percent": 0,
+    "minimum_tip": {
+      "currency": "USD",
+      "price": 0,
+      "amount": 0
+    },
+    "logo": "https://s3.amazonaws.com/tapingo.com/static/media/images/480/f4a/18d375eb9525abf2c8bf434281e78ac42a.JPEG",
+    "media_image": {
+      "base_url": "https://media-cdn.grubhub.com/image/upload/",
+      "type": "CLOUDINARY",
+      "public_id": "tapingo-shops-assets/media/images/480/f4a/18d375eb9525abf2c8bf434281e78ac42a",
+      "format": "jpg",
+      "tag": "logo",
+      "scale_mode": "FILL"
+    },
+    "ratings": {
+      "actual_rating_value": 4,
+      "rating_value": "4",
+      "rating_bayesian_half_point": 4,
+      "too_few": false,
+      "rating_count": 500,
+      "rating_bayesian10_point": 4
+    },
+    "excluded_menu_item_count": 0,
+    "cash_tip_allowed": false,
+    "pickup_tips_disabled": true,
+    "delivery_tips_disabled": false,
+    "is_too_few": false,
+    "too_few": false,
+    "is_coming_soon": false,
+    "is_under_maintenance": false,
+    "is_delivery_under_maintenance": false,
+    "is_pickup_under_maintenance": false,
+    "short_description": "Tartan's Pavillion",
+    "package_state_type_id": 2,
+    "online_ordering_available": true,
+    "managed_delivery": false,
+    "nutrition_options": [],
+    "is_new": false,
+    "disclaimer_information": null,
+    "order_type_settings": {
+      "service_fee": {
+        "name": "Service fee",
+        "description": "Service fee"
+      }
+    },
+    "cuisines": [
+      "Sandwiches",
+      "Loaded Fry Bowls",
+      "Wraps/Bowls",
+      "Rice Bowls",
+      "Salad Bowls"
+    ],
+    "campus_location": null,
+    "phone_number_for_delivery": "4122689410",
+    "is_locker_shop": false,
+    "available_delivery_providers": [],
+    "restaurant_tags": [],
+    "campus_restaurant_features": {
+      "live_queue": true,
+      "cancel_order": true,
+      "reusable_containers": false,
+      "checkin": false,
+      "lockers": false,
+      "ayce": false
+    },
+    "show_campus_ads": false,
+    "merchant_url_path": "tahini-5125-margaret-morrison-st-pittsburgh",
+    "available_offers": [],
+    "available_progress_campaigns": [],
+    "available_offers_metadata": {
+      "program_title": "Tahini Rewards",
+      "entitlements_to_apply": []
+    }
+  }
+}
