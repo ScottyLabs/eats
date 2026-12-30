@@ -1,5 +1,5 @@
 import axios from "axios";
-import { getAllGrubhubRestaurants } from "scrapers/grubhubScaper";
+import { getAllGrubhubRestaurants } from "scrapers/grubhubScraper";
 import { Mock } from "vitest";
 import fs from "fs"
 import path from "path";

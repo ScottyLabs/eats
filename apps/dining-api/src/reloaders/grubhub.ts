@@ -1,7 +1,7 @@
 import { DBType } from "db/db";
 import { DataSource } from "./interface";
 import { getAccessTokenAndUpdateRefreshToken } from "containers/grubhub/token";
-import { getAllGrubhubRestaurants, GrubhubRestaurantData } from "scrapers/grubhubScaper";
+import { getAllGrubhubRestaurants, GrubhubRestaurantData } from "scrapers/grubhubScraper";
 import { externalIdToInternalIdTable, locationDataTable, timesTable } from "db/schema";
 import { and, eq, gte, notInArray } from "drizzle-orm";
 import { pad } from "utils/timeUtils";

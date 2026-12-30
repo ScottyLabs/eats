@@ -1,6 +1,6 @@
 import { IFullTimeRange } from "types";
 import { DateTime } from "luxon";
-import { hoursToFullTimeRanges } from "./hours";
+import { hoursToFullTimeRanges } from "../src/containers/grubhub/hours";
 
 
 test("basic UTC to EST conversions", () => {

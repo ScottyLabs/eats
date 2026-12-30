@@ -176,6 +176,7 @@ dbTest.concurrent("completely blank location", async ({ ctx: { db } }) => {
   }).returning())[0]!;
 
   expect(await getAllLocationsFromDB(db, NOW)).toMatchObject([{
+    id: location.id,
     name: 'N/A',
     location: 'location',
     conceptId: null,
