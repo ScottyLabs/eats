@@ -1,4 +1,4 @@
-import { IDateTimeRange, QueryUtils } from './dbQueryUtils';
+import { DBRowTimeRange, QueryUtils } from './dbQueryUtils';
 import { DateTime } from 'luxon';
 import { remapAndMergeTimeIntervals } from 'utils/timeUtils';
 import { ITimeSlot } from 'containers/time/parsedTime';
@@ -11,16 +11,16 @@ import { DBType } from './db';
  * @returns
  */
 export async function getAllLocationsFromDB(db: DBType, now: DateTime<true>) {
-    const timeSearchCutoff = now.minus({ days: 1 }); // 1 days worth of data before today
+    const yesterdayDate = now.minus({ days: 1 }).startOf("day"); // 1 days worth of data before today
 
     const DB = new QueryUtils(db);
-    const locationIdToData = await DB.getLocationIdToDataMap(timeSearchCutoff.toSQLDate());
+    const locationIdToData = await DB.getLocationIdToDataMap(yesterdayDate.toSQLDate());
     const specials = await DB.getSpecials(now.toSQLDate());
     const generalOverrides = await DB.getGeneralOverrides();
-    const { idToPointOverrides, idToWeeklyOverrides } = await DB.getTimeOverrides(timeSearchCutoff.toSQLDate());
+    const { idToPointOverrides, idToWeeklyOverrides } = await DB.getTimeOverrides(yesterdayDate.toSQLDate());
     const [ratingsAvgs, ratingsCounts] = await DB.getRatingsAvgsAndCounts();
 
-    const reports = await DB.getReportsAfter(timeSearchCutoff, undefined);
+    const reports = await DB.getReportsAfter(now.minus({ hours: 12 }));
 
     const reportCounts = reports.reduce<{
         [locationId: string]: number;
@@ -30,32 +30,42 @@ export async function getAllLocationsFromDB(db: DBType, now: DateTime<true>) {
     }, {});
 
 
+
     // apply overrides, merge all time intervals, and add specials
     const finalLocationData = Object.entries(locationIdToData).map(([id, data]) => {
+        const studentAffairsWebsiteTimes = remapAndMergeTimeIntervals(
+            applyTimeOverrides(data.times.filter(time => time.source === "STUDENT_AFFAIRS_WEBSITE"), yesterdayDate, idToPointOverrides.STUDENT_AFFAIRS_WEBSITE[id], idToWeeklyOverrides.STUDENT_AFFAIRS_WEBSITE[id]),
+        )
+        const grubhubWebsiteTimes = remapAndMergeTimeIntervals(
+            applyTimeOverrides(data.times.filter(time => time.source === "GRUBHUB"), yesterdayDate, idToPointOverrides.GRUBHUB[id], idToWeeklyOverrides.GRUBHUB[id]),
+        )
         return {
             ...data,
             ...generalOverrides[id], // this line only works because the override table has the same columns as the normal table
-            times: remapAndMergeTimeIntervals(
-                applyTimeOverrides(data.times, timeSearchCutoff, idToPointOverrides[id], idToWeeklyOverrides[id]),
-            ),
+            times: data.conceptId !== null ? studentAffairsWebsiteTimes : (data.grubhubAvailable ? grubhubWebsiteTimes : []), // do the grubhub ones if there is no student affairs data
             // .map(
             //   (time) =>
             //     `${new Date(time.start).toLocaleString()}-${new Date(
             //       time.end
             //     ).toLocaleString()}`
-            // ),
+            // ), // debugging purposes
             ratingsAvg: ratingsAvgs[id] ?? null,
             ratingsCount: ratingsCounts[id] ?? 0,
             todaysSoups: specials[id]?.soups ?? [],
             todaysSpecials: specials[id]?.specials ?? [],
             reportCount: reportCounts[id] ?? 0,
+            timesBySource: {
+                grubhub: data.grubhubAvailable ? grubhubWebsiteTimes : null,
+                studentAffairs: data.conceptId !== null ? studentAffairsWebsiteTimes : null
+            }
         };
     });
     return finalLocationData;
 }
 
+
 function applyTimeOverrides(
-    originalTimes: IDateTimeRange[],
+    originalTimes: Omit<DBRowTimeRange, "source">[],
     startDate: DateTime<true>,
     overridePointTimes?: { [date in string]: ITimeSlot[] },
     overrideWeeklyTimes?: { [weekday in number]: ITimeSlot[] },
@@ -65,6 +75,7 @@ function applyTimeOverrides(
         for (let i = 0; i < 8; i++) {
             // 7 + 1 day prior
             const curDate = startDate.plus({ days: i });
+
             const overrideIntervals = overrideWeeklyTimes[curDate.weekday % 7];
             if (overrideIntervals === undefined) continue;
             originalTimes = originalTimes.filter((time) => time.date !== curDate.toSQLDate());

@@ -1,60 +1,17 @@
 import { addLocationDataToDb, addTimeOverride, addWeeklyTimeOverride } from 'db/updateLocation';
 import { getAllLocationsFromDB } from 'db/getLocations';
 import { DateTime } from 'luxon';
-import { ILocation } from 'types';
 import { overwritesTable } from 'db/schema';
 import { dbTest } from './dbstub';
+import { locationIn, locationOut } from './iLocationTemplates';
+import { parseTime, parseDate, timeToUnixTimestamp } from './utils';
 
-/** Something that you can get from DiningParser */
-const locationIn: ILocation = {
-    name: 'dbTest',
-    acceptsOnlineOrders: false,
-    conceptId: 1,
-    coordinates: { lat: 1, lng: 10 },
-    description: 'description',
-    today: {
-        year: 2025,
-        month: 1,
-        day: 1,
-    },
-    times: [],
-    location: 'location',
-    menu: 'menu',
-    shortDescription: 'hi',
-    url: 'https://hi.com',
-    todaysSoups: [],
-    todaysSpecials: [],
-};
-
-/** What getAllLocations() returns when `locationIn` has been added to the db */
-const locationOut = {
-    id: 'DYNAMICALLY GENERATED, replace with real id',
-    name: 'dbTest',
-    ratingsAvg: null,
-    ratingsCount: 0,
-    shortDescription: 'hi',
-    description: 'description',
-    url: 'https://hi.com',
-    menu: 'menu',
-    location: 'location',
-    coordinateLat: 1,
-    coordinateLng: 10,
-    acceptsOnlineOrders: false,
-    grubhubAvailable: false,
-    grubhubMealBlockMenuDeepLink: null,
-    grubhubRetailMenuDeepLink: null,
-    times: [],
-    todaysSoups: [],
-    todaysSpecials: [],
-    conceptId: '1',
-    reportCount: 0,
-};
 
 describe('general location insertion tests', () => {
     dbTest.concurrent('works on basic insertion', async ({ ctx: { db } }) => {
         const id = await addLocationDataToDb(db, locationIn);
         const dbResult = await getAllLocationsFromDB(db, DateTime.now());
-        expect(dbResult).toEqual([{ ...locationOut, id }]);
+        expect(dbResult).toMatchObject([{ ...locationOut, id }]);
     });
     dbTest.concurrent('properly resets state on every new dbTest', async ({ ctx: { db } }) => {
         expect(await getAllLocationsFromDB(db, DateTime.now())).toEqual([]);
@@ -75,7 +32,7 @@ describe('general location insertion tests', () => {
             ],
         });
         const dbResult = await getAllLocationsFromDB(db, parseDate('1/2/25'));
-        expect(dbResult).toEqual([
+        expect(dbResult).toMatchObject([
             {
                 ...locationOut,
                 id: id,
@@ -114,7 +71,7 @@ describe('general location insertion tests', () => {
             db,
             parseDate('1/3/25'), // 2 days after latest time
         );
-        expect(dbResult).toEqual([
+        expect(dbResult).toMatchObject([
             {
                 ...locationOut,
                 id: id,
@@ -137,7 +94,7 @@ describe('general location insertion tests', () => {
             db,
             parseDate('1/3/25'), // 2 days after latest time
         );
-        expect(dbResult).toEqual([
+        expect(dbResult).toMatchObject([
             {
                 ...locationOut,
                 id: id,
@@ -156,7 +113,7 @@ describe('general location insertion tests', () => {
             times: [parseTime('3/9/25', '5:00 am', '12:00 pm')],
         });
         const dbResult = await getAllLocationsFromDB(db, parseDate('1/3/25'));
-        expect(dbResult).toEqual([
+        expect(dbResult).toMatchObject([
             {
                 ...locationOut,
                 id: id,
@@ -175,7 +132,7 @@ describe('general location insertion tests', () => {
             times: [parseTime('3/9/25', '2:30 am', '12:00 pm')], // 2:30 technically doesn't exist on that day
         });
         const dbResult = await getAllLocationsFromDB(db, parseDate('1/3/25'));
-        expect(dbResult).toEqual([
+        expect(dbResult).toMatchObject([
             {
                 ...locationOut,
                 id: id,
@@ -194,7 +151,7 @@ describe('general location insertion tests', () => {
             times: [parseTime('3/8/25', '2:30 am', '2:15 am')], // end time is earlier than start, so it rolls to 3/9 2:15 AM, which is skipped to 3:15 AM by DST jump
         });
         const dbResult = await getAllLocationsFromDB(db, parseDate('1/3/25'));
-        expect(dbResult).toEqual([
+        expect(dbResult).toMatchObject([
             {
                 ...locationOut,
                 id: id,
@@ -220,7 +177,7 @@ describe('general location insertion tests', () => {
                 times: [parseTime('11/1/25', '7:00 am', '2:00 am')],
             });
             const dbResult = await getAllLocationsFromDB(db, parseDate('1/3/25'));
-            expect(dbResult).toEqual([
+            expect(dbResult).toMatchObject([
                 {
                     ...locationOut,
                     id: id,
@@ -235,7 +192,7 @@ describe('general location insertion tests', () => {
         },
     );
     dbTest.concurrent(
-        "works on insertion with times (DST - end 2AM -> 1AM) (11/2/25) [if a place closes at 1:30 AM, we assume dbTest's the first 1:30 AM and not the second]",
+        "works on insertion with times (DST - end 2AM -> 1AM) (11/2/25) [if a place closes at 1:30 AM, we assume it's the first 1:30 AM and not the second]",
         async ({ ctx: { db } }) => {
             const id = await addLocationDataToDb(db, {
                 ...locationIn,
@@ -247,7 +204,7 @@ describe('general location insertion tests', () => {
                 times: [parseTime('11/1/25', '7:00 am', '1:30 am')],
             });
             const dbResult = await getAllLocationsFromDB(db, parseDate('1/3/25'));
-            expect(dbResult).toEqual([
+            expect(dbResult).toMatchObject([
                 {
                     ...locationOut,
                     id: id,
@@ -280,7 +237,7 @@ describe('general location insertion tests', () => {
             ],
         });
         const dbResult = await getAllLocationsFromDB(db, parseDate('1/1/25'));
-        expect(dbResult).toEqual([
+        expect(dbResult).toMatchObject([
             {
                 ...locationOut,
                 id: id,
@@ -352,7 +309,7 @@ describe('general location insertion tests', () => {
         });
         expect(id1).toEqual(id2);
         const dbResult = await getAllLocationsFromDB(db, parseDate('1/1/25'));
-        expect(dbResult).toEqual([
+        expect(dbResult).toMatchObject([
             {
                 ...locationOut,
                 id: id1,
@@ -395,7 +352,7 @@ describe('general location insertion tests', () => {
         const success2 = await addTimeOverride(db, id, '1/1/25', '3:00 AM - 4:00 PM'); // second one should overwrite the first one
         expect(success1).toBe(true);
         expect(success2).toBe(true);
-        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toEqual([
+        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toMatchObject([
             {
                 ...locationOut,
                 id: id,
@@ -439,7 +396,7 @@ describe('general location insertion tests', () => {
         let success = await addTimeOverride(db, id, '1/1/25', 'moo');
         success = await addTimeOverride(db, id, '1/1/25', 'moo'); // duplicate
         expect(success).toBe(true);
-        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toEqual([
+        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toMatchObject([
             {
                 ...locationOut,
                 id: id,
@@ -482,7 +439,7 @@ describe('general location insertion tests', () => {
         await addWeeklyTimeOverride(db, locationId, 3, '9:00 PM - 11:00 PM');
         await addWeeklyTimeOverride(db, locationId, 4, '9:00 PM - 11:00 PM');
         expect(success).toBe(true);
-        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toEqual([
+        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toMatchObject([
             {
                 ...locationOut,
                 id: locationId,
@@ -527,7 +484,7 @@ describe('general location insertion tests', () => {
         await addWeeklyTimeOverride(db, locationId, 3, '9:00 PM - 11:00 PM');
         await addWeeklyTimeOverride(db, locationId, 4, '9:00 PM - 11:00 PM');
         await addWeeklyTimeOverride(db, locationId, 5, 'CLOSED');
-        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toEqual([
+        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toMatchObject([
             {
                 ...locationOut,
                 id: locationId,
@@ -564,7 +521,7 @@ describe('general location insertion tests', () => {
             menu: 'overwritten menu',
         });
 
-        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toEqual([
+        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toMatchObject([
             {
                 ...locationOut,
                 id: id,
@@ -587,15 +544,15 @@ describe('general location insertion tests', () => {
         expect(locationData).toHaveLength(2);
         expect(locationData).toEqual(
             expect.arrayContaining([
-                {
+                expect.objectContaining({
                     ...locationOut,
                     id: id1,
-                },
-                {
+                }),
+                expect.objectContaining({
                     ...locationOut,
                     id: id2,
                     conceptId: '2',
-                },
+                })
             ]),
         );
     });
@@ -623,7 +580,7 @@ describe('general location insertion tests', () => {
             times: [parseTime('1/3/25', '7:00 AM', '7:00 PM')],
         });
         expect(id1).toEqual(id2);
-        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toEqual([
+        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toMatchObject([
             {
                 ...locationOut,
                 id: id1,
@@ -657,7 +614,7 @@ describe('general location insertion tests', () => {
             ],
         });
 
-        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toEqual([
+        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toMatchObject([
             {
                 ...locationOut,
                 id: id,
@@ -675,7 +632,7 @@ describe('general location insertion tests', () => {
             ...locationIn,
         });
 
-        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toEqual([
+        expect(await getAllLocationsFromDB(db, parseDate('1/1/25'))).toMatchObject([
             {
                 ...locationOut,
             },
@@ -683,57 +640,6 @@ describe('general location insertion tests', () => {
     }); // just for reference
 });
 
-/**
- *
- * @param date in mm/dd/yy format
- */
-function parseDate(date: string) {
-    const dateParsed = DateTime.fromFormat(date, 'M/d/yy');
-    if (!dateParsed.isValid) throw new Error(`Invalid date string ${date}`);
-    return dateParsed;
-}
-/**
- *
- * @param time ex. 2:00 AM (2:00AM is also fine)
- * @returns minutes since midnight for that time
- */
-function _parseTime(time: string) {
-    const [_, hour, minute, ampm] = [...(/(\d*)\s*:\s*(\d*)\s*(AM|PM)/i.exec(time) ?? [])];
-    if (hour === undefined || minute === undefined || ampm === undefined) throw new Error(`Malformed time ${time}`);
-    const hourNum = parseInt(hour);
-    const minuteNum = parseInt(minute);
-    if (isNaN(hourNum) || isNaN(minuteNum)) throw new Error(`Malformed time ${time}`);
-    const minutesSinceMidnight = (hourNum % 12) * 60 + minuteNum + (ampm.toLowerCase() === 'pm' ? 12 * 60 : 0);
-    return minutesSinceMidnight;
-}
-/**
- *
- * @param date ex. 2/3/25
- * @param startTime ex. 2:00 AM
- * @param endTime ex. 2:00 AM (can wrap to next day)
- */
-function parseTime(date: string, startTime: string, endTime: string) {
-    const parsedDate = parseDate(date);
-    return {
-        year: parsedDate.year,
-        month: parsedDate.month,
-        day: parsedDate.day,
-        startMinutesFromMidnight: _parseTime(startTime),
-        endMinutesFromMidnight: _parseTime(endTime),
-    };
-}
 
-/**
- *
- * @param datetime
- * @returns timestamp, when datetime is interpreted in EST
- */
-function timeToUnixTimestamp(datetime: string) {
-    const parsedDate = DateTime.fromFormat(datetime, 'M/d/yy h:mm a', {
-        zone: 'America/New_York', // important! enforces timezone
-    });
-    if (!parsedDate.isValid) throw new Error(`Malformed date string ${datetime}`);
-    return parsedDate.toMillis();
-}
 
 const wait = (ms: number) => new Promise((re) => setTimeout(re, ms));

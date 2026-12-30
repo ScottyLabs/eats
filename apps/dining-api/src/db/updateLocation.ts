@@ -2,6 +2,7 @@ import { ILocation } from 'types';
 import { DBType } from './db';
 import {
     externalIdToInternalIdTable,
+    externalSourceType,
     locationDataTable,
     specialsTable,
     timeOverwritesTable,
@@ -110,10 +111,10 @@ export async function addLocationDataToDb(db: DBType, location: ILocation) {
  * @param db
  * @param locationId
  * @param date
- * @param timeStringOverride
+ * @param timeStringOverride (defaults to STUDENT_AFFAIRS_WEBSITE since I'm too lazy to update all the tests)
  * @returns if successful
  */
-export async function addTimeOverride(db: DBType, locationId: string, date: string, timeStringOverride: string) {
+export async function addTimeOverride(db: DBType, locationId: string, date: string, timeStringOverride: string, forSource: externalSourceType = "STUDENT_AFFAIRS_WEBSITE") {
     const parsedDate = DateTime.fromFormat(date, 'M/d/yy');
     if (!parsedDate.isValid) {
         return false;
@@ -122,7 +123,7 @@ export async function addTimeOverride(db: DBType, locationId: string, date: stri
         date: parsedDate.toSQLDate(),
         locationId: locationId,
         timeString: timeStringOverride,
-        forSource: "STUDENT_AFFAIRS_WEBSITE"
+        forSource
     };
     await db
         .insert(timeOverwritesTable)
@@ -138,17 +139,19 @@ export async function addWeeklyTimeOverride(
     locationId: string,
     weekday: number,
     timeStringOverride: string,
+    forSource: externalSourceType = "STUDENT_AFFAIRS_WEBSITE"
 ) {
     const rowToInsert: typeof weeklyTimeOverwritesTable.$inferInsert = {
         weekday,
         locationId: locationId,
         timeString: timeStringOverride,
+        forSource: forSource
     };
     await db
         .insert(weeklyTimeOverwritesTable)
         .values(rowToInsert)
         .onConflictDoUpdate({
-            target: [weeklyTimeOverwritesTable.locationId, weeklyTimeOverwritesTable.weekday],
+            target: [weeklyTimeOverwritesTable.locationId, weeklyTimeOverwritesTable.forSource, weeklyTimeOverwritesTable.weekday],
             set: rowToInsert,
         });
     return true;

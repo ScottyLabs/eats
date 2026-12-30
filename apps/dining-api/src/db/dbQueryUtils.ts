@@ -10,6 +10,7 @@ import {
     timesTable,
     weeklyTimeOverwritesTable,
     reportsTable,
+    externalSourceType,
 } from './schema';
 
 import { DBType } from './db';
@@ -22,10 +23,11 @@ import { DateTime } from 'luxon';
 type RequiredProperty<T> = { [P in keyof T]: NonNullable<T[P]> };
 
 /** More-so the database representation of a time range */
-export interface IDateTimeRange {
+export interface DBRowTimeRange {
     date: string;
     startMinutesSinceMidnight: number;
     endMinutesSinceMidnight: number;
+    source: externalSourceType;
 }
 export class QueryUtils {
     db: DBType;
@@ -94,7 +96,7 @@ export class QueryUtils {
             Record<
                 string,
                 typeof locationDataTable.$inferSelect & {
-                    times: IDateTimeRange[];
+                    times: DBRowTimeRange[];
                     conceptId: string | null;
                 }
             >
@@ -111,9 +113,10 @@ export class QueryUtils {
                     startMinutesSinceMidnight: location_times.startTime,
                     endMinutesSinceMidnight: location_times.endTime,
                     date: location_times.date,
+                    source: location_times.source
                 });
             }
-            if (external_id_to_internal_id !== null) {
+            if (external_id_to_internal_id?.externalIdSource === "STUDENT_AFFAIRS_WEBSITE") {
                 acc[location_data.id]!.conceptId = external_id_to_internal_id.externalId;
             }
             return acc;
@@ -142,6 +145,18 @@ export class QueryUtils {
     /**
      *
      * @param earliestDate should be in SQL form YYYY-MM-DD
+     * returns a map of point overrides and weekly overrides, for both grubhub and dining website data, separately
+     * For each map, the data looks something like this:
+     * STUDENT_AFFAIRS_WEBSITE: {
+            [locationId: string]: {
+                [weekday/date: string]: ITimeSlot[];
+            };
+        };
+        GRUBHUB: {
+            [locationId: string]: {
+                [weekday/date: string]: ITimeSlot[];
+            };
+        };
      */
     async getTimeOverrides(earliestDate: string) {
         const timeOverrides = await this.db
@@ -152,17 +167,29 @@ export class QueryUtils {
                 notifySlack(`<!channel> Failed to fetch time overwrites with error ${e}`);
                 return [];
             });
+
         const idToPointOverrides = timeOverrides.reduce<{
-            [locationId in string]: { [date in string]: ITimeSlot[] };
-        }>((acc, override) => {
+            [source in externalSourceType]: {
+                [locationId in string]: {
+                    [date in string]: ITimeSlot[];
+                }
+            }
+        }
+        >((acc, override) => {
             return {
                 ...acc,
-                [override.locationId]: {
-                    ...acc[override.locationId],
-                    [override.date]: parseTimeSlots(override.timeString),
-                },
+                [override.forSource]: {
+                    ...acc[override.forSource],
+                    [override.locationId]: {
+                        ...acc[override.forSource][override.locationId],
+                        [override.date]: parseTimeSlots(override.timeString),
+                    },
+                }
             };
-        }, {});
+        }, {
+            STUDENT_AFFAIRS_WEBSITE: {},
+            GRUBHUB: {}
+        });
         const weeklyOverrides = await this.db
             .select()
             .from(weeklyTimeOverwritesTable)
@@ -171,16 +198,22 @@ export class QueryUtils {
                 return [];
             });
         const idToWeeklyOverrides = weeklyOverrides.reduce<{
-            [locationId in string]: { [weekday in number]: ITimeSlot[] };
+            [source in externalSourceType]: { [locationId in string]: { [weekday in number]: ITimeSlot[] } };
         }>((acc, curOverride) => {
             return {
                 ...acc,
-                [curOverride.locationId]: {
-                    ...acc[curOverride.locationId],
-                    [curOverride.weekday]: parseTimeSlots(curOverride.timeString),
-                },
+                [curOverride.forSource]: {
+                    ...acc[curOverride.forSource],
+                    [curOverride.locationId]: {
+                        ...acc[curOverride.forSource][curOverride.locationId],
+                        [curOverride.weekday]: parseTimeSlots(curOverride.timeString),
+                    },
+                }
             };
-        }, {});
+        }, {
+            STUDENT_AFFAIRS_WEBSITE: {},
+            GRUBHUB: {}
+        });
         return { idToPointOverrides, idToWeeklyOverrides };
     }
 

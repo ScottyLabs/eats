@@ -37,6 +37,7 @@ const grubhubIdToConceptId: Record<string, number | undefined> = {
   '-19381681': 202,
   '-15221033': 194,
 }
+type GrubhubRestaurantDataToPersist = Omit<GrubhubRestaurantData, "name">
 
 export class GrubhubSource implements DataSource {
   db: DBType;
@@ -51,20 +52,21 @@ export class GrubhubSource implements DataSource {
     console.log("[grubhub] successfully refreshed grubhub data!")
   }
 
-  async persistDataToDB(restaurantData: GrubhubRestaurantData[]) {
+  async persistDataToDB(restaurantData: GrubhubRestaurantDataToPersist[]) {
     const grubhubIds = restaurantData.map(r => r.mainId);
     // these internal ids already exist in the db. we aren't creating anything new here, just figuring out which grubhub locations map to which internal locations
     const grubhubIdToInternalId = await this.getGrubhubIdToInternalIdMap(grubhubIds);
     await this.updateDBWithMissingIdMappings(grubhubIdToInternalId);
 
+    let activeInternalIds: string[] = [];
     for (const restaurant of restaurantData) {
       const internalId = grubhubIdToInternalId[restaurant.mainId];
       if (!internalId) continue;
       await this.updateDBGrubhubInfo(restaurant, internalId);
+      activeInternalIds.push(internalId);
     }
 
-    const internalIds = Object.values(grubhubIdToInternalId).filter(id => id !== null)
-    await this.updateNoLongerAvailableGrubhubLocations(internalIds)
+    await this.updateNoLongerAvailableGrubhubLocations(activeInternalIds)
   }
   /** 
    * We return a map of grubhubId -> internalId, which we can then use to populate the actual data
@@ -104,31 +106,36 @@ export class GrubhubSource implements DataSource {
     }))).onConflictDoNothing({ target: [externalIdToInternalIdTable.externalId, externalIdToInternalIdTable.externalIdSource] });
 
   }
-  async updateDBGrubhubInfo(grubhubData: GrubhubRestaurantData, internalId: string) {
-    await this.db.update(locationDataTable).set({
-      grubhubAvailable: true,
-      grubhubMealBlockMenuDeepLink: grubhubData.grubhubMealBlockMenuDeepLink,
-      grubhubRetailMenuDeepLink: grubhubData.grubhubRetailMenuDeepLink
-    }).where(eq(locationDataTable.id, internalId));
+  async updateDBGrubhubInfo(grubhubData: GrubhubRestaurantDataToPersist, internalId: string) {
 
-    await this.db
-      .delete(timesTable)
-      .where(and(
-        eq(timesTable.locationId, internalId),
-        gte(timesTable.date, grubhubData.dateToStartInsertingFrom.toSQLDate()),
-        eq(timesTable.source, "GRUBHUB")));
+    // TODO: is this enough for concurrency safety? (not that it really matters since at most 1 of this is running at any given time)
+    await this.db.transaction(async (tx) => {
 
-    if (grubhubData.timeRanges.length) {
-      await this.db.insert(timesTable).values(
-        grubhubData.timeRanges.map((time) => ({
-          locationId: internalId,
-          date: `${time.year}-${pad(time.month)}-${pad(time.day)}`,
-          startTime: time.startMinutesFromMidnight,
-          endTime: time.endMinutesFromMidnight,
-          source: "GRUBHUB" as const
-        })),
-      );
-    }
+      await tx.update(locationDataTable).set({
+        grubhubAvailable: true,
+        grubhubMealBlockMenuDeepLink: grubhubData.grubhubMealBlockMenuDeepLink,
+        grubhubRetailMenuDeepLink: grubhubData.grubhubRetailMenuDeepLink
+      }).where(eq(locationDataTable.id, internalId));
+
+      await tx
+        .delete(timesTable)
+        .where(and(
+          eq(timesTable.locationId, internalId),
+          gte(timesTable.date, grubhubData.dateToStartInsertingFrom.toSQLDate()),
+          eq(timesTable.source, "GRUBHUB")));
+
+      if (grubhubData.timeRanges.length) {
+        await tx.insert(timesTable).values(
+          grubhubData.timeRanges.map((time) => ({
+            locationId: internalId,
+            date: `${time.year}-${pad(time.month)}-${pad(time.day)}`,
+            startTime: time.startMinutesFromMidnight,
+            endTime: time.endMinutesFromMidnight,
+            source: "GRUBHUB" as const
+          })),
+        );
+      }
+    })
 
   }
   async updateNoLongerAvailableGrubhubLocations(currentInternalIdsWithGrubhub: string[]) {

@@ -1,0 +1,3 @@
+ALTER TABLE "weekly_time_overwrites_table" ADD COLUMN "for_source" "externalSourceType" DEFAULT 'STUDENT_AFFAIRS_WEBSITE' NOT NULL;
+ALTER TABLE "weekly_time_overwrites_table" DROP CONSTRAINT "weekly_time_overwrites_table_location_id_weekday_pk";--> statement-breakpoint
+ALTER TABLE "weekly_time_overwrites_table" ADD CONSTRAINT "weekly_time_overwrites_table_location_id_for_source_weekday_pk" PRIMARY KEY("location_id","for_source","weekday");--> statement-breakpoint

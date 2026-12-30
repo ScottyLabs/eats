@@ -1,4 +1,4 @@
-import { IDateTimeRange } from 'db/dbQueryUtils';
+import { DBRowTimeRange } from 'db/dbQueryUtils';
 import { DateTime } from 'luxon';
 
 /**
@@ -24,7 +24,7 @@ export function pad(n: number) {
     return n.toString().padStart(2, '0');
 }
 /** Wraps time intervals to the next day if end < start, and then merges everything */
-export function remapAndMergeTimeIntervals(timeRanges: IDateTimeRange[]) {
+export function remapAndMergeTimeIntervals(timeRanges: Omit<DBRowTimeRange, "source">[]) {
     const timeStampedIntervals = timeRanges.map((rng) => {
         const date = DateTime.fromISO(rng.date, { zone: 'America/New_York' });
         const startDate = date.set({ minute: rng.startMinutesSinceMidnight });

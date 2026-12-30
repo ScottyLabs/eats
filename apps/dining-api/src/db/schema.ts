@@ -41,7 +41,7 @@ export const grubhubRefreshTokenTable = pgTable('grubhub_refresh_token', {
 
 // STUDENT_AFFAIRS_WEBSITE is apps.studentaffairs.cmu.edu/dining/conceptinfo
 export const externalSourceType = pgEnum('externalSourceType', ['STUDENT_AFFAIRS_WEBSITE', 'GRUBHUB']);
-
+export type externalSourceType = typeof externalSourceType.enumValues[number];
 export const externalIdToInternalIdTable = pgTable(
     'external_id_to_internal_id',
     {
@@ -135,9 +135,10 @@ export const weeklyTimeOverwritesTable = pgTable(
         /** sunday is 0, monday is 1, ... */
         weekday: integer('weekday').notNull(),
         timeString: text('time_string').notNull(),
+        forSource: externalSourceType('for_source').default('STUDENT_AFFAIRS_WEBSITE').notNull(),
     },
     (t) => [
-        primaryKey({ columns: [t.locationId, t.weekday] }),
+        primaryKey({ columns: [t.locationId, t.forSource, t.weekday] }),
         check('weekday_check', sql`${t.weekday} >= 0 AND ${t.weekday} < 7`), // sunday is 0, monday is 1, etc.
     ],
 );
